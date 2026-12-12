@@ -10,7 +10,7 @@ This procedure depends on `--browser-executable-path`, `--browser-cache-dir` and
 
 ## No internet is not the same as no network
 
-Butler Sheet Icons needs no internet access to create thumbnails for Qlik Sense Enterprise on Windows. It does need to reach your Qlik Sense server: the proxy on port 443 (80 with `--secure false`), the engine on port 4747 (`--engineport`) and the repository service on port 4242 (`--qrsport`). Those are on your own network, and a firewall that blocks them stops the run however the browser is set up. The [Docker page](/guide/advanced/docker#what-the-container-needs-to-reach) has the details.
+Butler Sheet Icons needs no internet access to create thumbnails for Qlik Sense Enterprise on Windows. It does need to reach your Qlik Sense server: the proxy on port 443 (80 with `--secure false`), the engine on port 4747 (`--engineport`), the repository service on port 4242 (`--qrsport`), and the proxy service API on port 4243 (`--qpsport`), which lets a run [sign out of only its own session](/guide/configuration/qseow#signing-out). Those are on your own network, and a firewall that blocks them stops the run however the browser is set up. The [Docker page](/guide/advanced/docker#what-the-container-needs-to-reach) has the details.
 
 Qlik Sense Cloud is on the public internet, so the `qscloud` commands cannot be used from an air-gapped server. Everything on this page is about QSEoW.
 

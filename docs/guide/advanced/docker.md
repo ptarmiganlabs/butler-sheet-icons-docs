@@ -182,15 +182,16 @@ You will see `--network none` used further down this page. It is there to **prov
 
 ### What the container needs to reach
 
-For **Qlik Sense Enterprise on Windows**, all three of these are on your own Sense server:
+For **Qlik Sense Enterprise on Windows**, all four of these are on your own Sense server:
 
 | Destination | Port | Used for | Option that changes it |
 | --- | --- | --- | --- |
 | Qlik Sense proxy (the web UI) | 443 for `https`, 80 for `http` | The browser opens each sheet here, the same way a user would | — |
 | Qlik Sense Engine Service | 4747 | Reading which sheets an app contains | `--engineport` |
 | Qlik Sense Repository Service (QRS) | 4242 | Looking up apps and tags, and uploading the finished thumbnails to the content library | `--qrsport` |
+| Qlik Sense Proxy Service (QPS) API | 4243 | Ending only the run's own browser session when it signs out. If it is blocked, the run still works but [signs the logon user out of their other sessions too](/guide/configuration/qseow#signing-out-fallback) | `--qpsport` |
 
-Ports 4747 and 4242 are certificate-authenticated, which is why the QSEoW examples mount a certificate directory.
+Ports 4747, 4242 and 4243 are certificate-authenticated, which is why the QSEoW examples mount a certificate directory.
 
 **Outbound internet access is not needed for any of this.** The image's own browser is used as it is, whatever `--browser-version` says — see [Browser versions on an air-gapped host](#browser-versions-on-an-air-gapped-host) below.
 

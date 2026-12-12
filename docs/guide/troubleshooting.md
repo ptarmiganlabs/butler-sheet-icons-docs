@@ -473,7 +473,18 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
 **Reducing the pressure:**
 
 - **Watch the per-app cost.** A thumbnail run signs in once per app, plus a second time per app when `--capture-overview-after` is on (its default). Over a large tag or collection that is a lot of sessions in a short window; `--capture-overview-after false` halves it. See [App overview screenshots](/guide/concepts/app-overview-screenshots).
-- **Give the runs their own account.** A dedicated service account for `--logonuserid` keeps a failed run from locking a human out of Qlik Sense, and makes the session count attributable.
+- **Give the runs their own account.** A dedicated service account for `--logonuserid` keeps a failed run from locking a human out of Qlik Sense, and makes the session count attributable. It also means that a run that [cannot reach port 4243](/guide/configuration/qseow#signing-out-fallback), and so signs its account out everywhere, signs out no person.
+
+### A run signs you out of Qlik Sense in your own browser {#run-signs-you-out}
+
+**Symptom:** while a QSEoW thumbnail run is going, or just after it, the hub or app you have open in your browser asks you to log in again. The run uses the account you are signed in with as its logon user, on the same virtual proxy.
+
+**Cause:** the run's sign-out ended your session as well. Qlik Sense's normal logout ends every session a user has on a virtual proxy. Butler Sheet Icons avoids that by ending only its own session through the proxy service API on port 4243, and uses the normal logout only when it cannot:
+
+- **Butler Sheet Icons 5.5.2 or earlier** always used the normal logout.
+- **Port 4243 on the Qlik Sense server cannot be reached** from the machine that runs Butler Sheet Icons. The run's log then has a line starting `QSEOW: Could not reach the Qlik Sense proxy API`.
+
+**Fix:** upgrade, and let that machine reach port 4243, or set `--qpsport` if the proxy API listens elsewhere. If you cannot open the port, give the runs their own account or their own virtual proxy. The log lines and both workarounds are in [Signing out at the end of a run](/guide/configuration/qseow#signing-out).
 
 ### QS Cloud Authentication Problems {#qs-cloud-authentication-problems}
 
@@ -1665,7 +1676,7 @@ For more information about browser management, see the [Browser Management Guide
 
    ```bash
    # Check firewall rules for QSEoW ports
-   # 4242 (QRS), 4747 (Engine), 443/80 (Web)
+   # 4242 (QRS), 4747 (Engine), 4243 (Proxy API), 443/80 (Web)
 
    # Test network connectivity
    telnet qlik-server.company.com 443
