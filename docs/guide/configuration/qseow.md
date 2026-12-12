@@ -217,6 +217,76 @@ On QSEoW, an app's owner change also moves the previous owner's sheets, bookmark
 
 How it works, what the run reports, and how to recover from a run that was stopped: [Changing app owners while thumbnails are created](/guide/concepts/app-owner-change).
 
+## Signing out at the end of a run {#signing-out}
+
+::: warning Requires a BSI release newer than 5.5.2
+In 5.5.2 and earlier, every run signs the logon user out of **all** their Qlik Sense sessions on the virtual proxy, including the one in your own browser, and `--qpsport` stops the run with `error: unknown option '--qpsport'`.
+:::
+
+A thumbnail run signs in to the Qlik Sense web UI as the logon user — `--logonuserid`, or the Windows account with [`--skip-login`](#skip-login) — and signs out again when it has finished with an app. With [`--capture-overview-after`](/guide/concepts/app-overview-screenshots) on, its default, that happens twice per app.
+
+Butler Sheet Icons ends only the session it created itself. If you run it with your own account while you have the hub open, your browser stays signed in.
+
+### Why it needs port 4243 {#signing-out-port}
+
+Qlik Sense's own **Log out**, the one in the hub's menu, ends every session the user has on that virtual proxy, not just the one in the browser where it was clicked. To end a single session, Butler Sheet Icons uses the Qlik Sense Proxy Service (QPS) API instead. That API listens on port **4243** and accepts the same client certificate that Butler Sheet Icons already uses for the repository service (4242) and the engine (4747).
+
+On a standard installation there is nothing to configure. If a firewall sits between the machine that runs Butler Sheet Icons and the Qlik Sense server, open port 4243 the same way as 4242 and 4747. To check from that machine:
+
+::: code-group
+
+```powershell [PowerShell]
+Test-NetConnection sense.example.com -Port 4243
+```
+
+```bash [Bash]
+nc -vz sense.example.com 4243
+```
+
+:::
+
+If your proxy API listens on another port, give it with [`--qpsport`](/reference/qseow), or the `BSI_QSEOW_CST_QPS_PORT` environment variable:
+
+```bash
+butler-sheet-icons qseow create-sheet-thumbnails --qpsport 14243 ...
+```
+
+### If the port cannot be reached {#signing-out-fallback}
+
+The run still works, and still signs out, but in the old way, which also ends the logon user's other sessions on that virtual proxy. The first time this happens in a run, the log says so:
+
+```text
+info: QSEOW: Could not reach the Qlik Sense proxy API at sense.example.com:4243 to end only this run's session: connect ECONNREFUSED 10.0.0.10:4243
+info: QSEOW: Logging out through the Qlik Sense proxy instead, which also signs the logon user out of their other Qlik Sense sessions on this virtual proxy.
+info: QSEOW: To keep those sessions signed in, allow this machine to reach port 4243 on the Qlik Sense server, or set --qpsport if the proxy API listens on another port.
+```
+
+When a firewall drops the connection rather than refusing it, the first line ends in `No answer from sense.example.com:4243 within 10 s` instead. Either way, the rest of the run's sign-outs go straight to the old way, so a blocked port costs at most one 10-second wait per run, not one per app.
+
+Two other problems fall back the same way, for that one sign-out only. The next sign-out tries the proxy API again:
+
+| The log line starts with | What it means | What to check |
+| --- | --- | --- |
+| `QSEOW: The Qlik Sense proxy API at sense.example.com:4243 did not end this run's session: HTTP 403` | The proxy API answered, but refused. The line shows the status it answered with. | That the client certificate is the one exported from this Qlik Sense site's QMC |
+| `QSEOW: Could not read the client certificate to end only this run's session` | The certificate or its key could not be read | That `--certfile` and `--certkeyfile` name files the account running Butler Sheet Icons can read |
+
+Leaving the session signed in is not an option. A session that is not signed out stays alive until the virtual proxy's session inactivity timeout, and every live session counts against the user's limit on parallel sessions — see [Too many sessions active in parallel](/guide/troubleshooting#too-many-sessions-active-in-parallel).
+
+### When you cannot open the port {#signing-out-workarounds}
+
+- **Use a dedicated account for the logon user.** Give `--logonuserid` an account that no person signs in with. Signing that account out everywhere then affects no one. It is good practice anyway: it also keeps a failed run from using up a person's parallel sessions.
+- **Give Butler Sheet Icons its own virtual proxy.** Point `--prefix` at a virtual proxy that people do not use. A sign-out only reaches sessions on the virtual proxy it was made through, so the sessions on the proxy people normally use are left alone. If Butler Sheet Icons runs on Windows and needs a [form-login virtual proxy](#setting-up-form-virtual-proxy) anyway, that proxy can serve both purposes.
+
+### How to see that it worked {#signing-out-verify}
+
+At `--loglevel verbose`, each sign-out that ended only the run's own session logs:
+
+```text
+verbose: QSEOW: Ended this run's Qlik Sense session through the proxy API at sense.example.com:4243. Other sessions of the same user stay signed in.
+```
+
+Or keep the hub open in your own browser, signed in as the logon user, while the run goes. Your tab is still signed in when the run finishes.
+
 ## Server Connection Details
 
 ### Basic Connection
@@ -250,6 +320,7 @@ If using non-standard ports:
 ```bash
 --qrsport 4242                    # QRS (Repository Service) port
 --engineport 4747                 # Engine port
+--qpsport 4243                    # QPS (Proxy Service) API port, used to end only the run's own session
 --port 8443                       # Custom web port
 ```
 
@@ -468,7 +539,7 @@ BSI can update icons for Public, Published, and Private sheets in both published
 
 ### Network Security
 
-- Ensure proper firewall rules for QRS (4242) and Engine (4747) ports
+- Ensure proper firewall rules for QRS (4242), Engine (4747) and the proxy service API (4243). Without 4243, runs still work but [sign the logon user out of their other sessions](#signing-out-fallback)
 - Use HTTPS in production environments
 - Consider VPN access for remote BSI execution
 
