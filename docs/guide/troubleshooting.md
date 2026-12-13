@@ -166,6 +166,10 @@ On Qlik Sense Enterprise on Windows, one uncapturable sheet used to discard the 
 
 This changes what a **failed** QSEoW run leaves behind: it can now have applied new thumbnails to some sheets even though the run reports failure. The run report lists the sheets that were updated, so the account of what changed is accurate rather than reporting zero for work that was done. A sheet that failed is never left pointing at an image that was not created — if it had a thumbnail before, it still points at that one.
 
+::: tip An empty sheet no longer causes this — BSI 5.5.2 or later
+A sheet with no objects on it shows Qlik Sense's "get started" placeholder rather than a sheet, and used to fail like this with `--includesheetpart` `1`, `2` or `3`, the log line ending in ``Waiting for selector `#grid-wrap` failed``. From 5.5.2 such a sheet is skipped instead, with the reason `no objects on the sheet`, and the app succeeds. See [Sheets that are always skipped](/guide/concepts/sheet-exclusion#sheets-that-are-always-skipped).
+:::
+
 On Qlik Sense Cloud that old image may no longer exist. Before capturing, Butler Sheet Icons deletes the images in the app's `thumbnails` media folder, which is where its earlier runs put them. A sheet that fails to capture keeps pointing at its old thumbnail, so if that thumbnail came from an earlier run, the image behind it is gone until a later run captures the sheet. This is tracked as [issue #1217](https://github.com/ptarmiganlabs/butler-sheet-icons/issues/1217).
 
 **What to do:** find the sheet named in the per-sheet log line and work through the usual causes in order:
@@ -469,7 +473,18 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
 **Reducing the pressure:**
 
 - **Watch the per-app cost.** A thumbnail run signs in once per app, plus a second time per app when `--capture-overview-after` is on (its default). Over a large tag or collection that is a lot of sessions in a short window; `--capture-overview-after false` halves it. See [App overview screenshots](/guide/concepts/app-overview-screenshots).
-- **Give the runs their own account.** A dedicated service account for `--logonuserid` keeps a failed run from locking a human out of Qlik Sense, and makes the session count attributable.
+- **Give the runs their own account.** A dedicated service account for `--logonuserid` keeps a failed run from locking a human out of Qlik Sense, and makes the session count attributable. It also means that a run that [cannot reach port 4243](/guide/configuration/qseow#signing-out-fallback), and so signs its account out everywhere, signs out no person.
+
+### A run signs you out of Qlik Sense in your own browser {#run-signs-you-out}
+
+**Symptom:** while a QSEoW thumbnail run is going, or just after it, the hub or app you have open in your browser asks you to log in again. The run uses the account you are signed in with as its logon user, on the same virtual proxy.
+
+**Cause:** the run's sign-out ended your session as well. Qlik Sense's normal logout ends every session a user has on a virtual proxy. Butler Sheet Icons avoids that by ending only its own session through the proxy service API on port 4243, and uses the normal logout only when it cannot:
+
+- **Butler Sheet Icons 5.5.2 or earlier** always used the normal logout.
+- **Port 4243 on the Qlik Sense server cannot be reached** from the machine that runs Butler Sheet Icons. The run's log then has a line starting `QSEOW: Could not reach the Qlik Sense proxy API`.
+
+**Fix:** upgrade to 5.6.0 or later, and let that machine reach port 4243, or set `--qpsport` if the proxy API listens elsewhere. If you cannot open the port, give the runs their own account or their own virtual proxy. The log lines and both workarounds are in [Signing out at the end of a run](/guide/configuration/qseow#signing-out).
 
 ### QS Cloud Authentication Problems {#qs-cloud-authentication-problems}
 
@@ -520,6 +535,7 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
 - A sign-in that leaves the browser on the login page — see [thumbnails that show the login screen](#thumbnails-show-the-login-screen)
 - `net::ERR_INVALID_AUTH_CREDENTIALS` — see [The run fails on Windows but works from macOS](#windows-invalid-auth-credentials)
 - `no login form on the page`, or a run with `--skip-login` that stops — see [`--skip-login` stops the run](#qseow-skip-login-errors)
+- A run with `--login-method session` that stops — see [`--login-method session` stops the run](#qseow-session-login-errors)
 
 **Solutions:**
 
@@ -792,6 +808,93 @@ error, the message gives the status instead of that advice. A 400 is the common 
 ```text
 QSEOW APP: no login form on the page - the username field (#username-input) is not on https://sense.example.com/sense/app/ded8d27d-... (no title), so there is nothing to type the credentials into. Opening https://sense.example.com/sense/app/ded8d27d-... ended on HTTP 400 Bad Request - not the app, and not a login page. One known cause: Qlik Sense answers 400 when the host name in the address ("sense.example.com", from --host) is not in the virtual proxy's host allow list. Compare --host with that list in the QMC, or with the name on the server's certificate.
 ```
+
+### `--login-method session` stops the run (QSEoW) {#qseow-session-login-errors}
+
+::: warning Requires BSI 5.6.0 or later
+These messages come from `qseow create-sheet-thumbnails --login-method session`, added in 5.6.0. See
+[Signing in without a password](/guide/configuration/qseow#login-method-session) for what the method needs.
+:::
+
+A password, a missing user or a clash with `--skip-login` stops the run before it connects to anything; those
+messages are in [Rules for the options](/guide/configuration/qseow#login-method-session-rules). The ones below
+come when an app signs in. Each fails that app before any sheet is captured or uploaded, and if a session was
+made, it is ended again. The run goes on to the next app, and ends by reporting how many apps failed.
+
+**The virtual proxy authenticates by header:**
+
+```text
+QSEOW: virtual proxy "header" authenticates with HeaderStaticUserDirectory, which wants its header on every request, so a session made through the proxy API cannot sign the browser in there. Use --prefix with a virtual proxy that uses ticket, JWT or another method, or use --login-method form.
+```
+
+Point `--prefix` at another virtual proxy. Nothing was created on the server.
+
+**No virtual proxy has the prefix:**
+
+```text
+QSEOW: No virtual proxy in QRS has the prefix "frm" (from --prefix), so there is no proxy to make a session for. Check --prefix against the virtual proxies in the QMC.
+```
+
+**Several virtual proxies share the prefix, and differ:**
+
+```text
+QSEOW: 2 virtual proxies have the prefix "form", with different session cookie names or authentication methods, so Butler Sheet Icons cannot tell which one the browser will go through. Give the virtual proxy BSI uses a prefix of its own.
+```
+
+This happens on a site with more than one proxy service, where each has its own virtual proxy with the same
+prefix. When they agree on the session cookie name and the authentication method, it does not matter which one
+the browser goes through, and the run carries on.
+
+**The user has no access pass:**
+
+```text
+QSEOW APP: not signed in with --login-method session: the proxy accepted the session, but Qlik Sense says ACME\svc_thumbnails has no access pass. Give ACME\svc_thumbnails an access pass under License management in the QMC, or use a user who has one, then run again.
+```
+
+**Port 4243 cannot be reached:**
+
+```text
+QSEOW APP: Could not make a Qlik Sense session for ACME\svc_thumbnails through the proxy API at sense.example.com:4243: connect ECONNREFUSED 10.0.0.10:4243. Allow this machine to reach port 4243 on the Qlik Sense server, or set --qpsport if the proxy API listens on another port.
+```
+
+Unlike [signing out](/guide/configuration/qseow#signing-out-fallback), signing in has no fallback: without the
+proxy service API there is no session. Check the port as shown in
+[Why it needs port 4243](/guide/configuration/qseow#signing-out-port).
+
+**The proxy service API did not answer in time:**
+
+```text
+QSEOW APP: Could not make a Qlik Sense session for ACME\svc_thumbnails through the proxy API at sense.example.com:4243: No answer from sense.example.com:4243 within 10 s. The proxy API did not answer in time. If the Qlik Sense server is busy, run again; if port 4243 is blocked rather than slow, allow this machine to reach it, or set --qpsport if the proxy API listens on another port.
+```
+
+The proxy may have made the session even though its answer never arrived, so Butler Sheet Icons asks it to end
+that session, by its id, before it gives up on the app. If the server is so busy that it handles that request
+before the one that made the session, the session stays until the virtual proxy's inactivity timeout.
+
+**The proxy refused to make the session:**
+
+```text
+QSEOW APP: The Qlik Sense proxy API at sense.example.com:4243 did not make a session for ACME\svc_thumbnails: HTTP 403. Check that the client certificate is the one this Qlik Sense site trusts, and that virtual proxy "form" is linked to the proxy on sense.example.com.
+```
+
+**The browser ended up on the login page:**
+
+```text
+QSEOW APP: not signed in with --login-method session: the browser is on the login page, so virtual proxy "form" did not find the session in the X-Qlik-Session-form cookie. Check that virtual proxy "form" is linked to the proxy on sense.example.com, and that its session cookie name in the QMC is X-Qlik-Session-form.
+```
+
+The usual cause is a `--host` that is not the proxy node the virtual proxy is linked to, or a proxy that sends
+the browser on to a different host name.
+
+**The virtual proxy's settings could not be read.** This is a warning, and the run goes on:
+
+```text
+warn: QSEOW: Could not read virtual proxy "form" from QRS, to find its session cookie name and authentication method: <reason>. Using the conventional cookie name X-Qlik-Session-form. If the browser is turned away, check that the API user may read virtual proxies in QRS.
+```
+
+`<reason>` is the error the repository service gave. Butler Sheet Icons then uses the usual cookie name, `X-Qlik-Session` or `X-Qlik-Session-<prefix>`. If the
+virtual proxy's cookie has another name, the browser ends up on the login page as above. Give the API user
+the right to read virtual proxies, or use an API user who has it, such as `INTERNAL\sa_api`.
 
 ## Configuration Issues
 
@@ -1661,7 +1764,7 @@ For more information about browser management, see the [Browser Management Guide
 
    ```bash
    # Check firewall rules for QSEoW ports
-   # 4242 (QRS), 4747 (Engine), 443/80 (Web)
+   # 4242 (QRS), 4747 (Engine), 4243 (Proxy API), 443/80 (Web)
 
    # Test network connectivity
    telnet qlik-server.company.com 443
@@ -1933,6 +2036,62 @@ See [Listing several sheet numbers](/guide/concepts/sheet-exclusion#listing-seve
    # Check sheet permissions
    ```
 
+### The thumbnail shows only the top of the sheet {#thumbnail-shows-only-the-top-of-the-sheet}
+
+**Symptoms:**
+
+- Charts near the bottom of a sheet are missing from its thumbnail
+- The thumbnail looks cut off partway down the sheet, while the other sheets in the app look complete
+- The run reported success — there was no error or warning
+
+**Cause:**
+
+The sheet is extended, so it is taller than one screen. Butler Sheet Icons captures each sheet in a browser window 1230 pixels wide, scrolled to the top, with its height chosen so the thumbnail is 3:2 (see [Thumbnail shape](/guide/concepts/sheet-parts#thumbnail-shape)). Only the part that fits on the first screen is captured, so a sheet extended once loses its bottom third. Nothing is zoomed or scaled, and no option changes the window size.
+
+**How to confirm:**
+
+Open the sheet in Qlik Sense. If it scrolls vertically, it is extended. In edit mode, **Sheet properties** shows **Extend sheet** switched on.
+
+**Solutions:**
+
+1. **Make the sheet fit on one screen**, if it does not need the extra height. The next run then captures all of it.
+
+2. **Put the content that identifies the sheet near the top**, if the sheet has to stay extended. A thumbnail only needs to help users recognise the sheet.
+
+**What does not help:** a larger sheet part. On Qlik Sense Enterprise on Windows, every `--includesheetpart` value ends at the same point on the sheet. The higher values only add the sheet title, or Qlik Sense's menu and toolbar, around the same content.
+
+See [What fits in a thumbnail](/guide/concepts/sheet-parts#what-fits-in-a-thumbnail) for how much of an extended sheet each thumbnail shows.
+
+### Thumbnails look squashed or stretched in the hub {#thumbnails-look-stretched}
+
+**Symptoms:**
+
+- Text in sheet thumbnails looks narrow, as if squeezed from the sides
+- Circles, such as pie charts and gauges, look like ellipses
+- The image file in the image directory looks right when opened on its own
+
+**Cause:**
+
+Qlik Sense shows every sheet thumbnail in a box with a fixed 3:2 shape, and stretches an image of any other shape to fill it. Thumbnails made before BSI 5.5.1 were not 3:2: with the default sheet part they were 1230 × 681 pixels on Qlik Sense Enterprise on Windows and 1230 × 473 on a Qlik Sense Cloud trial tenant. From 5.5.1 every thumbnail is made 3:2, see [Thumbnail shape](/guide/concepts/sheet-parts#thumbnail-shape).
+
+**How to confirm:**
+
+Check the size of a file in the image directory. On macOS, `sips -g pixelWidth -g pixelHeight thumbnail-*.png` prints it; on Windows, the file's **Properties → Details** shows it. A 3:2 image is 1.5 times as wide as it is tall, such as 1230 × 820.
+
+**Solutions:**
+
+1. **Run Butler Sheet Icons 5.5.1 or later** against the app again. The new thumbnails replace the old ones.
+
+2. **If the run logs this warning**, the part of the sheet being captured did not change height with the browser window, so it could not be made 3:2:
+
+   ```
+   The captured sheet part (--includesheetpart 1) is 1230x500, not 3:2, even after resizing the browser window, so its height does not follow the window. It is captured as it is, and the hub will stretch it to fit its 3:2 thumbnail box.
+   ```
+
+   The run continues and the thumbnail is still uploaded, only its shape is off. Try another `--includesheetpart` value: `4`, the whole page, gets taller and shorter with the window on both platforms.
+
+**Still stretched after a new run?** The browser you view the hub in may be showing the old images. Butler Sheet Icons uploads each thumbnail under the same file name every time, so reload the hub page without the cache (Ctrl+F5, or Cmd+Shift+R on macOS).
+
 ### Screenshot Quality Issues
 
 **Symptoms:**
@@ -1940,6 +2099,8 @@ See [Listing several sheet numbers](/guide/concepts/sheet-exclusion#listing-seve
 - Blurry or pixelated images
 - Wrong dimensions
 - Missing content
+
+If the missing content is at the bottom of the sheet, see [The thumbnail shows only the top of the sheet](/guide/troubleshooting#thumbnail-shows-only-the-top-of-the-sheet) first.
 
 **Solutions:**
 

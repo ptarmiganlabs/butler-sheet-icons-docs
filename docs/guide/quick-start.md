@@ -100,6 +100,8 @@ Here's what it looks like when running Butler Sheet Icons for QS Cloud on Window
 The `--prefix form` parameter tells Butler Sheet Icons to use a virtual proxy called "form", which is configured to use form-based authentication. This is required when running on Windows, as the default Windows authentication doesn't work with the embedded browser. The virtual proxy ("form" in this case) can be called anything as long as there is a matching virtual proxy - using form based authentication - configured in the Qlik Management Console (QMC).
 
 From BSI 5.3.0 there is an alternative when Butler Sheet Icons runs as a Windows account that can open the apps: let the virtual proxy sign the browser in with Windows authentication, using `--skip-login` instead of the logon options. See [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login).
+
+From BSI 5.6.0 there is a second one: keep `--logonuserdir` and `--logonuserid`, leave out `--logonpwd`, and add `--login-method session`. Butler Sheet Icons then signs the browser in with the client certificate instead of a password. See [Signing in without a password](/guide/configuration/qseow#login-method-session).
 :::
 
 ### Example: QSEoW Execution
@@ -115,7 +117,7 @@ When you run Butler Sheet Icons, it will:
 1. **Log into Qlik Sense** using the embedded browser
 2. **Navigate to each sheet** in the specified app(s)
 3. **Take screenshots** of the sheet layouts
-4. **Process and resize** the images appropriately
+4. **Make a blurred copy** of each screenshot, used for sheets you choose to blur
 5. **Upload the thumbnails** to Qlik Sense
 6. **Update the sheet icons** automatically
 

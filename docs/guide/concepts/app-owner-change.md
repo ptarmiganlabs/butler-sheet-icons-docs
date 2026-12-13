@@ -81,7 +81,7 @@ becomes the thumbnail.
 
 | Login                                                        | Temporary owner                                                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| With a login page                                            | The user given by `--logonuserdir` and `--logonuserid`                                                                         |
+| With a login page, or [`--login-method session`](/guide/configuration/qseow#login-method-session) | The user given by `--logonuserdir` and `--logonuserid`                                                                         |
 | With [`--skip-login`](/guide/configuration/qseow#skip-login) | The account the virtual proxy signs the browser in as. Butler Sheet Icons signs in once, at the start of the run, to find out |
 
 With `--skip-login`, that extra browser session is closed again before the first app is touched.
