@@ -535,6 +535,7 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
 - A sign-in that leaves the browser on the login page — see [thumbnails that show the login screen](#thumbnails-show-the-login-screen)
 - `net::ERR_INVALID_AUTH_CREDENTIALS` — see [The run fails on Windows but works from macOS](#windows-invalid-auth-credentials)
 - `no login form on the page`, or a run with `--skip-login` that stops — see [`--skip-login` stops the run](#qseow-skip-login-errors)
+- A run with `--login-method session` that stops — see [`--login-method session` stops the run](#qseow-session-login-errors)
 
 **Solutions:**
 
@@ -807,6 +808,93 @@ error, the message gives the status instead of that advice. A 400 is the common 
 ```text
 QSEOW APP: no login form on the page - the username field (#username-input) is not on https://sense.example.com/sense/app/ded8d27d-... (no title), so there is nothing to type the credentials into. Opening https://sense.example.com/sense/app/ded8d27d-... ended on HTTP 400 Bad Request - not the app, and not a login page. One known cause: Qlik Sense answers 400 when the host name in the address ("sense.example.com", from --host) is not in the virtual proxy's host allow list. Compare --host with that list in the QMC, or with the name on the server's certificate.
 ```
+
+### `--login-method session` stops the run (QSEoW) {#qseow-session-login-errors}
+
+::: warning Requires BSI 5.6.0 or later
+These messages come from `qseow create-sheet-thumbnails --login-method session`, added in 5.6.0. See
+[Signing in without a password](/guide/configuration/qseow#login-method-session) for what the method needs.
+:::
+
+A password, a missing user or a clash with `--skip-login` stops the run before it connects to anything; those
+messages are in [Rules for the options](/guide/configuration/qseow#login-method-session-rules). The ones below
+come when an app signs in. Each fails that app before any sheet is captured or uploaded, and if a session was
+made, it is ended again. The run goes on to the next app, and ends by reporting how many apps failed.
+
+**The virtual proxy authenticates by header:**
+
+```text
+QSEOW: virtual proxy "header" authenticates with HeaderStaticUserDirectory, which wants its header on every request, so a session made through the proxy API cannot sign the browser in there. Use --prefix with a virtual proxy that uses ticket, JWT or another method, or use --login-method form.
+```
+
+Point `--prefix` at another virtual proxy. Nothing was created on the server.
+
+**No virtual proxy has the prefix:**
+
+```text
+QSEOW: No virtual proxy in QRS has the prefix "frm" (from --prefix), so there is no proxy to make a session for. Check --prefix against the virtual proxies in the QMC.
+```
+
+**Several virtual proxies share the prefix, and differ:**
+
+```text
+QSEOW: 2 virtual proxies have the prefix "form", with different session cookie names or authentication methods, so Butler Sheet Icons cannot tell which one the browser will go through. Give the virtual proxy BSI uses a prefix of its own.
+```
+
+This happens on a site with more than one proxy service, where each has its own virtual proxy with the same
+prefix. When they agree on the session cookie name and the authentication method, it does not matter which one
+the browser goes through, and the run carries on.
+
+**The user has no access pass:**
+
+```text
+QSEOW APP: not signed in with --login-method session: the proxy accepted the session, but Qlik Sense says ACME\svc_thumbnails has no access pass. Give ACME\svc_thumbnails an access pass under License management in the QMC, or use a user who has one, then run again.
+```
+
+**Port 4243 cannot be reached:**
+
+```text
+QSEOW APP: Could not make a Qlik Sense session for ACME\svc_thumbnails through the proxy API at sense.example.com:4243: connect ECONNREFUSED 10.0.0.10:4243. Allow this machine to reach port 4243 on the Qlik Sense server, or set --qpsport if the proxy API listens on another port.
+```
+
+Unlike [signing out](/guide/configuration/qseow#signing-out-fallback), signing in has no fallback: without the
+proxy service API there is no session. Check the port as shown in
+[Why it needs port 4243](/guide/configuration/qseow#signing-out-port).
+
+**The proxy service API did not answer in time:**
+
+```text
+QSEOW APP: Could not make a Qlik Sense session for ACME\svc_thumbnails through the proxy API at sense.example.com:4243: No answer from sense.example.com:4243 within 10 s. The proxy API did not answer in time. If the Qlik Sense server is busy, run again; if port 4243 is blocked rather than slow, allow this machine to reach it, or set --qpsport if the proxy API listens on another port.
+```
+
+The proxy may have made the session even though its answer never arrived, so Butler Sheet Icons asks it to end
+that session, by its id, before it gives up on the app. If the server is so busy that it handles that request
+before the one that made the session, the session stays until the virtual proxy's inactivity timeout.
+
+**The proxy refused to make the session:**
+
+```text
+QSEOW APP: The Qlik Sense proxy API at sense.example.com:4243 did not make a session for ACME\svc_thumbnails: HTTP 403. Check that the client certificate is the one this Qlik Sense site trusts, and that virtual proxy "form" is linked to the proxy on sense.example.com.
+```
+
+**The browser ended up on the login page:**
+
+```text
+QSEOW APP: not signed in with --login-method session: the browser is on the login page, so virtual proxy "form" did not find the session in the X-Qlik-Session-form cookie. Check that virtual proxy "form" is linked to the proxy on sense.example.com, and that its session cookie name in the QMC is X-Qlik-Session-form.
+```
+
+The usual cause is a `--host` that is not the proxy node the virtual proxy is linked to, or a proxy that sends
+the browser on to a different host name.
+
+**The virtual proxy's settings could not be read.** This is a warning, and the run goes on:
+
+```text
+warn: QSEOW: Could not read virtual proxy "form" from QRS, to find its session cookie name and authentication method: <reason>. Using the conventional cookie name X-Qlik-Session-form. If the browser is turned away, check that the API user may read virtual proxies in QRS.
+```
+
+`<reason>` is the error the repository service gave. Butler Sheet Icons then uses the usual cookie name, `X-Qlik-Session` or `X-Qlik-Session-<prefix>`. If the
+virtual proxy's cookie has another name, the browser ends up on the login page as above. Give the API user
+the right to read virtual proxies, or use an API user who has it, such as `INTERNAL\sa_api`.
 
 ## Configuration Issues
 

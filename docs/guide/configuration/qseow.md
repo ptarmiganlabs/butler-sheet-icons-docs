@@ -71,7 +71,10 @@ Used by BSI when logging in via QSEoW's web interface:
 --logonpwd your-password    # Your web login password
 ```
 
-All three are required unless [`--skip-login`](#skip-login) is set, in which case they must be left out.
+All three are required with the default login form. There are two ways to sign the browser in without a password:
+
+- [`--skip-login`](#skip-login): the virtual proxy signs the browser in by itself, usually with Windows authentication. All three must then be left out.
+- [`--login-method session`](#login-method-session) (BSI 5.6.0 or later): Butler Sheet Icons makes a Qlik Sense session for `--logonuserdir` and `--logonuserid` with the client certificate. `--logonpwd` must then be left out.
 
 When Butler Sheet Icons connects to QSEoW using form-based authentication, you'll see a login page like this (if `--headless false`):
 
@@ -201,6 +204,147 @@ In [interactive mode](/guide/interactive-mode), the wizard asks *"Does the virtu
 
 If a `--skip-login` run stops with an error, see [`--skip-login` stops the run](/guide/troubleshooting#qseow-skip-login-errors).
 
+From BSI 5.6.0, `--skip-login` is the same as [`--login-method skip`](#login-method-session).
+
+## Signing in without a password: `--login-method session` {#login-method-session}
+
+::: warning Requires BSI 5.6.0 or later
+Earlier versions do not have `--login-method`, and stop with `error: unknown option '--login-method'`.
+:::
+
+The two ways above each have a catch. The [login form](#web-ui-authentication) needs a password in the environment of every scheduled run. [`--skip-login`](#skip-login) needs no password, but it only works when the Windows account running Butler Sheet Icons may open the apps, and a service account often may not.
+
+`--login-method session` needs no password at all. Butler Sheet Icons asks the **Qlik Sense Proxy Service (QPS)** to create a session for the logon user. It uses the client certificate it already uses for the repository service (port 4242) and the engine (4747). It then gives the browser that session's cookie before it opens anything. When it has finished with an app, it ends that session again, and only that one.
+
+| `--login-method` | What is typed into Qlik Sense | Needs |
+| --- | --- | --- |
+| `form` (the default) | A user and a password | `--logonuserdir`, `--logonuserid`, `--logonpwd` |
+| `skip` | Nothing | A virtual proxy that signs the browser in by itself. The same as [`--skip-login`](#skip-login) |
+| `session` | Nothing | `--logonuserdir`, `--logonuserid`, and the proxy service API reachable on port 4243 |
+
+Give the logon user, and leave the password out:
+
+::: code-group
+
+```powershell [PowerShell]
+.\butler-sheet-icons.exe qseow create-sheet-thumbnails `
+  --host sense.example.com `
+  --apiuserdir INTERNAL `
+  --apiuserid sa_api `
+  --login-method session `
+  --logonuserdir ACME `
+  --logonuserid svc_thumbnails `
+  --appid ded8d27d-...
+```
+
+```bash [Bash]
+./butler-sheet-icons qseow create-sheet-thumbnails \
+  --host sense.example.com \
+  --apiuserdir INTERNAL \
+  --apiuserid sa_api \
+  --login-method session \
+  --logonuserdir ACME \
+  --logonuserid svc_thumbnails \
+  --appid ded8d27d-...
+```
+
+:::
+
+Or, for a scheduled run, in the environment:
+
+```text
+BSI_QSEOW_CST_LOGIN_METHOD=session
+BSI_QSEOW_CST_LOGON_USER_DIR=ACME
+BSI_QSEOW_CST_LOGON_USER_ID=svc_thumbnails
+```
+
+The thumbnails show what the logon user sees, as with the login form, so section access and sheet visibility follow that user. The certificate files are the ones from [Certificate Setup](#certificate-setup); nothing new is exported.
+
+### What it needs {#login-method-session-needs}
+
+- **Port 4243 on the Qlik Sense server**, reachable from the machine that runs Butler Sheet Icons. That is the proxy service API, the same port Butler Sheet Icons uses to [sign out without ending your other sessions](#signing-out-port). If your proxy API listens on another port, give it with `--qpsport` or `BSI_QSEOW_CST_QPS_PORT`.
+- **A logon user with an access pass.** The proxy makes a session for any user, but Qlik Sense lets only a user with an access pass open the hub or an app.
+- **A virtual proxy that does not authenticate by header.** That is the default virtual proxy, or the one named with `--prefix`:
+
+  | The virtual proxy's authentication method | With `--login-method session` |
+  | --- | --- |
+  | Ticket: the default, used for Windows and forms authentication | Works. Checked on Qlik Sense Enterprise November 2026 |
+  | JWT | Works. Checked on Qlik Sense Enterprise November 2026 |
+  | SAML, OIDC | Not refused, but not tried |
+  | Header, with a static or a dynamic user directory | Refused before anything is created on the server. A header virtual proxy wants its header on every request, so a session alone does not get the browser in |
+
+- **The proxy on `--host`.** A session exists only in the proxy service that made it. On a site with several proxy nodes, `--host` must be the node the browser goes through. It normally is, because Butler Sheet Icons uses one host name for everything.
+
+Butler Sheet Icons reads the virtual proxy's settings from the repository service as the API user (`--apiuserdir`, `--apiuserid`). From them it takes the name of the virtual proxy's session cookie and its authentication method. Over plain HTTP (`--secure false`) the proxy expects the cookie name with `-HTTP` added, and Butler Sheet Icons sets it that way.
+
+### Rules for the options {#login-method-session-rules}
+
+All three are checked before the run connects to anything.
+
+**No password.** Giving `--logonpwd`, or leaving `BSI_QSEOW_CST_LOGON_PWD` set in the environment, stops the run:
+
+```text
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --login-method session signs the browser in without a password, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the environment as well as the command line - or use --login-method form.
+```
+
+**The user is required.** Without `--logonuserdir` or `--logonuserid` the run stops and names the one that is missing:
+
+```text
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: missing --logonuserid (BSI_QSEOW_CST_LOGON_USER_ID). With --login-method session they name the user the Qlik Sense session is made for.
+```
+
+**`--skip-login` and `--login-method` must agree.** `--skip-login` stays, and means the same as `--login-method skip`. Giving it together with `--login-method form` or `session` stops the run:
+
+```text
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login (BSI_QSEOW_CST_SKIP_LOGIN) and --login-method session (BSI_QSEOW_CST_LOGIN_METHOD) are both set, and they ask for different ways to sign in. --skip-login is the same as --login-method skip. Keep one of them - from the environment as well as the command line.
+```
+
+In [interactive mode](/guide/interactive-mode), the wizard asks *"How should the browser sign in?"* after the `--skip-login` question, and offers `form` and `session`. Answer `session` and it does not ask for a password.
+
+### Who can sign in as whom {#login-method-session-who}
+
+Whoever holds the client certificate and its key can use this to open Qlik Sense as **any user who has an access pass**, without knowing that user's password.
+
+`--login-method session` does not add that power. The same certificate already gives full access to the repository service; for example, it can make any user the owner of any app, which is what [`--change-app-owner`](#change-app-owner) does. It is worth stating plainly all the same, because with `session` the certificate is the only secret a run needs:
+
+- Keep `client_key.pem` readable only by the account that runs Butler Sheet Icons.
+- Do not copy the certificate to machines that do not need it.
+- If you would rather a run did not open Qlik Sense as a person, give `--logonuserid` a dedicated account that no person signs in with. Give that account an access pass, and access to just the apps it should update.
+
+### Only the run's own session is ended {#login-method-session-end}
+
+When an app's screenshots are done, or the app fails, or the run is interrupted with Ctrl-C, Butler Sheet Icons ends the session it made, by its id, through the proxy service API. It never uses Qlik Sense's ordinary log out, which would end every session the user has on that virtual proxy. If the logon user is also signed in somewhere else, in your own browser for example, that session stays signed in.
+
+At `--loglevel verbose`:
+
+```text
+verbose: QSEOW: Ended this run's Qlik Sense session for ACME\svc_thumbnails through the proxy API at sense.example.com:4243. Other sessions of the same user stay signed in.
+```
+
+A session that cannot be ended stays until the virtual proxy's session inactivity timeout, and counts against the user's limit on [parallel sessions](/guide/troubleshooting#too-many-sessions-active-in-parallel) until then. The run says so as a warning:
+
+```text
+warn: QSEOW: Could not end this run's Qlik Sense session for ACME\svc_thumbnails through the proxy API at sense.example.com:4243: socket hang up. It stays until Qlik Sense times it out, which counts against the user's parallel-session limit. The user's other sessions were not touched.
+```
+
+The same applies to a run that is stopped before it can clean up: a second Ctrl-C, or a container killed with no grace period.
+
+### How to see that it worked {#login-method-session-verify}
+
+The run card shows the method next to the logon user:
+
+```text
+logon user   ACME\svc_thumbnails (session)
+```
+
+Each app's sign-in logs, at `info`:
+
+```text
+info: Signed the browser in as ACME\svc_thumbnails through a Qlik Sense proxy session (--login-method session)
+```
+
+If a `--login-method session` run stops with an error, see [`--login-method session` stops the run](/guide/troubleshooting#qseow-session-login-errors).
+
 ## Apps owned by someone else: `--change-app-owner` {#change-app-owner}
 
 ::: warning Requires BSI 5.4.0 or later
@@ -226,6 +370,8 @@ In 5.5.2 and earlier, every run signs the logon user out of **all** their Qlik S
 A thumbnail run signs in to the Qlik Sense web UI as the logon user — `--logonuserid`, or the Windows account with [`--skip-login`](#skip-login) — and signs out again when it has finished with an app. With [`--capture-overview-after`](/guide/concepts/app-overview-screenshots) on, its default, that happens twice per app.
 
 Butler Sheet Icons ends only the session it created itself. If you run it with your own account while you have the hub open, your browser stays signed in.
+
+With [`--login-method session`](#login-method-session), Butler Sheet Icons made the session itself, so it always ends it by its id through the proxy service API, and never falls back to the ordinary log out described below. See [Only the run's own session is ended](#login-method-session-end).
 
 ### Why it needs port 4243 {#signing-out-port}
 
@@ -546,6 +692,7 @@ BSI can update icons for Public, Published, and Private sheets in both published
 ### Certificate Management
 
 - Store certificates securely
+- Treat the certificate and its key like a password that works for every user: whoever holds them can open Qlik Sense as any user who has an access pass. See [Who can sign in as whom](#login-method-session-who)
 - Rotate certificates according to your security policy
 - Use service accounts with minimal required permissions
 
