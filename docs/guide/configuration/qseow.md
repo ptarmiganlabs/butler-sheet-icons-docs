@@ -219,7 +219,7 @@ How it works, what the run reports, and how to recover from a run that was stopp
 
 ## Signing out at the end of a run {#signing-out}
 
-::: warning Requires a BSI release newer than 5.5.2
+::: warning Requires BSI 5.6.0 or later
 In 5.5.2 and earlier, every run signs the logon user out of **all** their Qlik Sense sessions on the virtual proxy, including the one in your own browser, and `--qpsport` stops the run with `error: unknown option '--qpsport'`.
 :::
 
