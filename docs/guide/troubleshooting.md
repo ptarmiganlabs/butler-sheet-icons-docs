@@ -484,7 +484,7 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
 - **Butler Sheet Icons 5.5.2 or earlier** always used the normal logout.
 - **Port 4243 on the Qlik Sense server cannot be reached** from the machine that runs Butler Sheet Icons. The run's log then has a line starting `QSEOW: Could not reach the Qlik Sense proxy API`.
 
-**Fix:** upgrade to 5.5.3 or later, and let that machine reach port 4243, or set `--qpsport` if the proxy API listens elsewhere. If you cannot open the port, give the runs their own account or their own virtual proxy. The log lines and both workarounds are in [Signing out at the end of a run](/guide/configuration/qseow#signing-out).
+**Fix:** upgrade to 5.6.0 or later, and let that machine reach port 4243, or set `--qpsport` if the proxy API listens elsewhere. If you cannot open the port, give the runs their own account or their own virtual proxy. The log lines and both workarounds are in [Signing out at the end of a run](/guide/configuration/qseow#signing-out).
 
 ### QS Cloud Authentication Problems {#qs-cloud-authentication-problems}
 
