@@ -223,6 +223,15 @@ esac
 
 :::
 
+### An app tag that does not exist stops the run {#upgrading-app-tag}
+
+On QSEoW, check every job that passes `--qliksensetag`, on the command line or in `BSI_QSEOW_CST_QLIKSENSE_TAG` (`create-sheet-thumbnails`) or `BSI_QSEOW_RSI_QLIKSENSE_TAG` (`remove-sheet-icons`):
+
+- **A job that also passes `--appid`** used to succeed while its tag did not exist: it processed the named apps and nothing else. From 6.0.0 it fails with exit code `1`, and processes no app at all.
+- **A job without `--appid`** already failed, with `No apps to process`. It still fails, now earlier and with a message that names the tag.
+
+To find out before the next scheduled run, run the job's command once with `--dry-run` after upgrading. If it stops at the tag check, correct the tag name, create the tag in the QMC and put it on the apps, or remove the option. See [The tag must exist](/reference/qseow#qliksensetag-must-exist).
+
 ### A sheet tag that does not exist stops the run {#upgrading-sheet-tags}
 
 On QSEoW, a job that passes `--blur-sheet-tag` or `--exclude-sheet-tag` (`BSI_QSEOW_CST_BLUR_SHEET_TAG`, `BSI_QSEOW_CST_EXCLUDE_SHEET_TAG`) with a tag that does not exist, for example one renamed in the QMC since the job was set up, used to succeed. From 6.0.0 it fails with exit code `1`, before its first app.

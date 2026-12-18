@@ -131,6 +131,22 @@ On Qlik Sense Enterprise on Windows the hint names `--appid` and `--qliksensetag
 
 **What to do:** check the selection options themselves. Common causes are a collection that exists but contains no apps, a tag that no app carries, or an app ID that has been deleted. On QS Cloud, `butler-sheet-icons qscloud list-collections` shows which collections exist.
 
+From BSI 6.0.0, a tag that does not exist at all does not end here. It stops the run earlier, with [a message that names the tag](#tag-does-not-exist).
+
+### `names a tag that does not exist in the Qlik Sense repository` {#tag-does-not-exist}
+
+::: warning Requires BSI 6.0.0 or later
+Earlier versions treated such a tag as one that matched nothing. The run carried on without it.
+:::
+
+On QSEoW, `--qliksensetag`, `--blur-sheet-tag` or `--exclude-sheet-tag` names a tag that is not in the QMC. The run stops before its first app, with exit code `1`:
+
+```
+error: --qliksensetag names a tag that does not exist in the Qlik Sense repository: "Montly". Without it the apps it should select would be left out of the run, so the run was not started.
+```
+
+**What to do:** compare the name with the tags listed on the next line of the log. The tag may be misspelled, or have been renamed in the QMC. If you can see the tag in the QMC, check that the account named by `--apiuserdir` and `--apiuserid` may read it. The details are in [The tag must exist](/reference/qseow#qliksensetag-must-exist) for `--qliksensetag`, and in [A blur tag must exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist) for the two sheet tag options.
+
 ### `may still be owned by` or `NOT RESTORED` in the summary {#app-owner-not-restored}
 
 Only with [`--change-app-owner`](/guide/concepts/app-owner-change) (QSEoW, BSI 5.4.0 or later). Butler Sheet Icons made the browser login user an app's owner and could not give the app back, even after three attempts. It stops the run there, so no further app has its owner changed:
