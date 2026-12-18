@@ -83,7 +83,7 @@ Only the four commands that work through apps report `2`: `create-sheet-thumbnai
   - the Qlik Sense server or the Qlik Sense Cloud tenant cannot be reached, or the tenant's answer names no user;
   - the certificate files are missing;
   - the content library does not exist;
-  - an option names a tag that does not exist in the Qlik Sense repository: `--qliksensetag`, `--blur-sheet-tag` or `--exclude-sheet-tag`;
+  - an option names a tag that does not exist in the Qlik Sense repository: `--qliksensetag`, or [`--blur-sheet-tag` or `--exclude-sheet-tag`](/guide/concepts/sheet-blurring#a-blur-tag-must-exist);
   - the selection (`--appid`, `--qliksensetag`, `--collectionid`) matched no apps at all. Work was requested and none happened, so this is a failure, not a success with nothing to do.
 - **A run in which every app failed.**
 - **A run that stopped itself.** With [`--change-app-owner`](/guide/concepts/app-owner-change), Butler Sheet Icons stops if it cannot give an app back to its original owner. That exits with `1` even when earlier apps were processed, because an app may have been left with the wrong owner and needs your attention.

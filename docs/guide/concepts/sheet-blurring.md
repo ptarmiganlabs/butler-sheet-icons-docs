@@ -167,6 +167,43 @@ If you are upgrading from 4.0.0, note that each run used to log this line:
 Tags are applied to sheets in Qlik Sense itself, not in Butler Sheet Icons. Any sheet carrying the tag you name is blurred, which makes this the easiest filter to maintain when the set of sensitive sheets changes often — no command line has to be edited.
 :::
 
+### A blur tag must exist {#a-blur-tag-must-exist}
+
+::: warning Changed in BSI 6.0.0
+Before 6.0.0, a tag that did not exist, because it was misspelled or had been renamed in the QMC, simply matched no sheet. No sheet was blurred, **readable thumbnails of the sheets you meant to hide were uploaded**, and the run reported success.
+:::
+
+From 6.0.0, Butler Sheet Icons checks every tag named by `--blur-sheet-tag` before it opens the first app. If one does not exist in the Qlik Sense repository, the run does not start: nothing is captured or uploaded, and the exit code is `1`. A [dry run](/guide/concepts/dry-run) makes the same check, so you can find the mistake before the real run does.
+
+The log says which tag was not found, and lists the tags that do exist, so that a misspelling is easy to spot:
+
+```text
+error: --blur-sheet-tag names a tag that does not exist in the Qlik Sense repository: "Confidental". Without it the sheets it should blur would get readable thumbnails, so the run was not started.
+error: Tags that exist in the Qlik Sense repository (3): "❌excludeSheetThumbnailUpdate", "Confidential", "Finance".
+error: Check the spelling of the tag, or create it in the QMC (Tags) and put it on the sheets (App objects). If the tag is there, check that the account named by --apiuserdir/--apiuserid may read it.
+```
+
+At most 25 tags are listed. On a site with more, the line ends with how many were left out.
+
+#### What is checked, and what is not
+
+The check asks one question: is there a tag with this name in the QMC, under **Tags**? It does not ask whether a sheet in a particular app carries the tag.
+
+- **A tag that is on sheets in some of your apps and not in others is fine.** For each app, the log says how many sheets carried it:
+
+  ```text
+  info: Sheets carrying a tag named by --blur-sheet-tag: 0 (tags: Confidential)
+  ```
+
+- **The repository is asked as the API user**, the account named by `--apiuserdir` and `--apiuserid`. If Qlik Sense security rules keep that account from reading a tag, the tag counts as missing even though you can see it in the QMC, because Butler Sheet Icons could not find the sheets that carry it either. Let the account read the tag, or use an account that can.
+- **Upper and lower case do not matter.** `finance` finds a tag named `Finance`.
+- **A value made only of spaces counts as a tag name**, and no tag can have it. A stray space in `set BSI_QSEOW_CST_BLUR_SHEET_TAG= ` in a Windows batch file, or `BSI_QSEOW_CST_BLUR_SHEET_TAG=" "` in a `.env` file, now stops the run. Remove the variable, or the space.
+- **If the repository cannot be asked**, for example because the repository service does not answer, the run does not start either.
+
+Sheet numbers and titles are not checked this way, because blurring sheet 5 across a set of apps where some have fewer sheets is a normal thing to do. Check them in a [dry run](/guide/concepts/dry-run): if a blur option matched nothing, no row in the `Would do` column says `blurred`.
+
+On Qlik Sense Cloud nothing changes. Sheets cannot be tagged there, and both tag options are ignored with a warning.
+
 ## Related
 
 - Sheet exclusion: See [Sheet Exclusion](/guide/concepts/sheet-exclusion) for analogous exclude filters and status nuances.

@@ -30,9 +30,11 @@ bad API key fails loudly on the first request. The dangerous part is **sheet sel
 which fails silently** (see [Sheet exclusion](/guide/concepts/sheet-exclusion) and
 [Sheet blurring](/guide/concepts/sheet-blurring)):
 
-- A misspelled `--exclude-sheet-tag` or `--blur-sheet-tag` behaves exactly as if the option
+- A misspelled `--exclude-sheet-title` or `--blur-sheet-title` behaves exactly as if the option
   was never given. For the blur rule that means publishing readable thumbnails you believed
-  were blurred.
+  were blurred. (So did a misspelled sheet tag before BSI 6.0.0. Now
+  [a tag that does not exist stops the run](/guide/concepts/sheet-blurring#a-blur-tag-must-exist),
+  dry or not.)
 - `--appid` and the tag/collection selectors are additive: a tag that matches more apps than
   you expected updates more apps than you expected.
 - `--exclude-sheet-number` counts sheet positions in Butler Sheet Icons' processing order,
@@ -129,8 +131,8 @@ Nothing was changed. Re-run without --dry-run to apply.
 Things to check before running for real:
 
 - **The `Would do` column.** If you passed a blur option and no row says `blurred`, the rule
-  matched nothing — check the tag or title spelling. This situation is exactly what the dry
-  run exists to catch.
+  matched nothing — check the spelling of the title, or whether any sheet in the app carries
+  the tag. This situation is exactly what the dry run exists to catch.
 - **The `apps` line in the `PLAN` block.** If the tag or collection matched more apps than
   you expected, the real run would update more apps than you expected. `selected twice`
   counts apps that were both named and matched — they are processed once.
@@ -192,7 +194,7 @@ The exit code says how much could be planned:
 | Exit code | Meaning                                                                                                                                                   |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0`       | Every app could be planned, even if every sheet in it was excluded. Check the report rather than the exit code for that                                    |
-| `1`       | Nothing could be planned. A certificate is missing, no apps matched, or none of the apps exists or can be read. The real run would exit with `1` as well |
+| `1`       | Nothing could be planned. A certificate is missing, [a sheet tag does not exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist), no apps matched, or none of the apps exists or can be read. The real run would exit with `1` as well |
 | `2`       | Some apps could be planned and some could not                                                                                                             |
 
 ::: warning Changed in BSI 6.0.0
