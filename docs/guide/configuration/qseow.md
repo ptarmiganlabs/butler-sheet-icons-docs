@@ -195,10 +195,10 @@ No browser setting needs changing. A browser normally offers your Windows accoun
 With `--skip-login` a logon user and password would never be used. A leftover one usually means a different identity was expected than the one the browser will sign in as, so the run stops before connecting to anything:
 
 ```text
-error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the environment as well as the command line - or drop --skip-login.
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --login-method skip is set, so nothing is typed into a login page, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the command line, the environment and any .env file - or drop --login-method skip.
 ```
 
-The message names the environment variable as well as the option: a shared `.env` file that still holds `BSI_QSEOW_CST_LOGON_PWD` is the likeliest place for a leftover password.
+The message names the sign-in option you gave: `--skip-login`, `--login-method skip`, or both. It names the environment variable of the leftover credential as well: a shared `.env` file that still holds `BSI_QSEOW_CST_LOGON_PWD` is the likeliest place for a leftover password.
 
 In [interactive mode](/guide/interactive-mode), the wizard asks *"Does the virtual proxy sign the browser in by itself, with no login page?"* after the API user. Answer yes and it does not ask for logon credentials — and if some are already set, it says so at that question instead of letting the run stop on them later.
 
@@ -284,7 +284,7 @@ All three are checked before the run connects to anything.
 **No password.** Giving `--logonpwd`, or leaving `BSI_QSEOW_CST_LOGON_PWD` set in the environment, stops the run:
 
 ```text
-error: QSEOW CREATE THUMBNAILS 2: QSEOW: --login-method session signs the browser in without a password, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the environment as well as the command line - or use --login-method form.
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --login-method session signs the browser in without a password, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the command line, the environment and any .env file - or use --login-method form.
 ```
 
 **The user is required.** Without `--logonuserdir` or `--logonuserid` the run stops and names the one that is missing:
@@ -296,7 +296,7 @@ error: QSEOW CREATE THUMBNAILS 2: QSEOW: missing --logonuserid (BSI_QSEOW_CST_LO
 **`--skip-login` and `--login-method` must agree.** `--skip-login` stays, and means the same as `--login-method skip`. Giving it together with `--login-method form` or `session` stops the run:
 
 ```text
-error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login (BSI_QSEOW_CST_SKIP_LOGIN) and --login-method session (BSI_QSEOW_CST_LOGIN_METHOD) are both set, and they ask for different ways to sign in. --skip-login is the same as --login-method skip. Keep one of them - from the environment as well as the command line.
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login (BSI_QSEOW_CST_SKIP_LOGIN) and --login-method session (BSI_QSEOW_CST_LOGIN_METHOD) are both set, and they ask for different ways to sign in. --skip-login is the same as --login-method skip. Keep one of them, and remove the other from the command line, the environment and any .env file.
 ```
 
 In [interactive mode](/guide/interactive-mode), the wizard asks *"How should the browser sign in?"* after the `--skip-login` question, and offers `form` and `session`. Answer `session` and it does not ask for a password.
