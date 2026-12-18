@@ -81,7 +81,7 @@ it runs every check Butler Sheet Icons has, including all of the ones on this pa
 <!-- /generated:cli-options -->
 
 ::: tip Pass the same browser options your real runs use
-If your `qseow create-sheet-thumbnails` command sets `--browser-cache-dir` or `--browser-executable-path`, set them here too. Otherwise the check reports on a different browser cache than your real runs use, and a pass here proves nothing about them.
+If your `qseow create-sheet-thumbnails` command sets `--browser-cache-dir`, `--browser-executable-path` or `--browser-gpu`, set them here too. Otherwise the check looks at another browser cache, or starts the browser in another way, than your real runs do, and a pass here proves nothing about them.
 :::
 
 #### What it checks {#check-what-it-checks}
@@ -94,9 +94,40 @@ Five things, in the order the report prints them:
 | `Browser executable` | Whether a browser was named with `--browser-executable-path` or `BSI_BROWSER_EXECUTABLE_PATH`, and whether that file is there                           |
 | `Browser cache`     | Where the cache is, whether this account can read it, whether it will be consulted at all, and which browser builds are in it — each marked usable or not |
 | `Selection`         | Which browser a real run would actually pick, and where it is                                                                                           |
-| `Launch test`       | The selected browser is started and asked for its version number, then closed again                                                                     |
+| `Launch test`       | The selected browser is started and asked for its version number and, from BSI 5.5.0, whether it can [draw WebGL 2](#check-webgl). Then it is closed again |
 
 The last one is the point. A browser file being in the right place proves much less than the browser actually starting: antivirus software, missing system libraries and browser builds BSI cannot drive all produce a browser that looks perfectly fine on disk and fails the moment it is used.
+
+#### Can it draw WebGL charts? {#check-webgl}
+
+::: warning Requires BSI 5.5.0 or later
+Earlier versions do not report this.
+:::
+
+Some charts, such as the Network.qs extension, need WebGL 2, and [show an error message in the thumbnail](/guide/troubleshooting#webgl-chart-shows-an-error) without it. The `WebGL 2` row of the launch test says whether the browser offers it. Run the check with the setting the real run will use:
+
+::: code-group
+
+```powershell [PowerShell]
+.\butler-sheet-icons.exe browser check --browser-gpu true
+```
+
+```bash [Bash]
+./butler-sheet-icons browser check --browser-gpu true
+```
+
+:::
+
+| `WebGL 2` row | Meaning | Finding |
+| --- | --- | --- |
+| `yes` | Drawn on the graphics card. The next row, `WebGL renderer`, names it | `BSI-BROWSER-024` |
+| `yes, renderer not disclosed` | The charts will appear. The browser does not say whether it draws them on a graphics card or in software | `BSI-BROWSER-024` |
+| `yes, in software` | The charts will appear, but take longer to draw | `BSI-BROWSER-025` |
+| `no - GPU off, see --browser-gpu` | The default. Charts drawn with WebGL will show an error. Turn the option on if a sheet needs it | `BSI-BROWSER-026` |
+| `no, although --browser-gpu is on` | A warning. The browser offers no WebGL even in software. The Chromium of a Linux distribution may need SwiftShader installed separately | `BSI-BROWSER-027` |
+| `not checked` | A warning. The browser started, but could not be asked | `BSI-BROWSER-028` |
+
+None of these changes the result or the exit code. A run without WebGL still writes every thumbnail, and only the charts that need WebGL come out wrong.
 
 #### The exit code {#check-exit-code}
 
@@ -325,7 +356,7 @@ error: option '--headless <true|false>' argument 'maybe' is invalid. "maybe" is 
 - **It makes no network requests of its own.** This is a hard rule, not a side effect: a diagnostic that hangs waiting for a DNS lookup on an air-gapped server is worse than no diagnostic at all. The check never downloads a browser and never contacts the browser vendor, even when the report says a real run would have to — see [How to read the output](#check-reading-the-output).
 - **It never contacts Qlik Sense.** It tells you nothing about whether your certificates, virtual proxy or credentials are correct.
 - **It changes nothing.** It installs nothing, downloads nothing and deletes nothing.
-- **It does not open a web page.** The browser is started, asked for its version, and closed.
+- **It does not open a web page.** The browser is started, asked for its version and, on a blank page, whether it can draw WebGL 2, and then closed.
 
 #### When to run it {#check-when-to-run}
 

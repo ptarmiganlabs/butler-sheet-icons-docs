@@ -308,6 +308,31 @@ butler-sheet-icons qscloud create-sheet-icons --headless false ...
 - Visual confirmation of what's happening
 - Easier troubleshooting
 
+## The graphics card is off by default {#the-graphics-card-is-off-by-default}
+
+Butler Sheet Icons usually runs on a server, often a virtual machine or a container. A graphics driver on such a machine is a common cause of browser crashes and hangs, and most sheets do not need the graphics card at all. So the browser starts without it.
+
+The exception is a sheet with charts drawn with WebGL, such as the Network.qs extension. Without the graphics card they [show an error message in the thumbnail](/guide/troubleshooting#webgl-chart-shows-an-error).
+
+::: warning Requires BSI 5.5.0 or later
+Earlier versions do not have `--browser-gpu`, and cannot draw WebGL charts.
+:::
+
+`--browser-gpu true` lets the browser use the graphics card:
+
+- **On a machine with a graphics card**, WebGL charts draw on it, as they do for a user.
+- **On a machine without one**, the browser draws WebGL in software, with a component called SwiftShader. The charts take longer to draw. If one is not finished when the thumbnail is taken, raise `--pagewait`.
+
+When it is on, the plan printed at the start of a run says `GPU on` in its `browser` row.
+
+You can set `BSI_BROWSER_GPU=true` instead. It is **one variable for every command that has the option**: the two `create-sheet-thumbnails` commands, `browser check` and `doctor check`. Whether the browser may use the graphics card is a setting for the machine, and a check must start the browser the way the real run will. `true`, `yes`, `on` and `1` turn it on; `false`, `no`, `off`, `0` and an empty value leave it off.
+
+The Docker image is different: it [draws WebGL in software](/guide/advanced/docker#webgl-charts) whether or not the option is set.
+
+::: tip Turn it on only where a sheet needs it
+Chrome calls software WebGL "unsafe", because it gives a hostile web page more to work with. Butler Sheet Icons opens only your own Qlik Sense and what its sheets and extensions load, so this matters much less here than in a browser used on the web. It is still a reason to leave the option off when no sheet needs it.
+:::
+
 ## Proxy Server Support {#proxy-server-support}
 
 If you're behind a corporate proxy, configure the following environment variables:

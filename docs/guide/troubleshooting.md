@@ -457,6 +457,43 @@ The cost is run time, paid once per sheet: `--pagewait 15` over 40 sheets adds a
 
 **Checking the result:** `overview-after.png` in the image directory shows the app overview as Qlik Sense draws it once the run has finished, so a sheet whose thumbnail is a loading screen is obvious there. See [App overview screenshots](/guide/concepts/app-overview-screenshots).
 
+### A chart shows an error message in the thumbnail but draws fine in Qlik Sense {#webgl-chart-shows-an-error}
+
+Some Qlik Sense charts draw with **WebGL**, the browser's interface to the graphics card. The Network.qs extension is one example. Butler Sheet Icons starts its browser with the graphics card turned off, and the browser then offers no WebGL.
+
+**Symptoms:**
+
+- The thumbnail shows the chart's own error message where the chart should be. Network.qs, for example, says that the browser does not offer WebGL 2.
+- The sheet looks right when a user opens it in Qlik Sense.
+- The run reports success. The sheet was opened and captured, so from Butler Sheet Icons' side nothing failed.
+- `--headless false` makes no difference. A visible browser window has the graphics card turned off too.
+
+**Solution:** add `--browser-gpu true` to the run, or set `BSI_BROWSER_GPU=true`. Both require BSI 5.5.0 or later:
+
+::: code-group
+
+```powershell [PowerShell]
+.\butler-sheet-icons.exe qseow create-sheet-thumbnails `
+  --host sense.example.com `
+  --appid <app-id> `
+  --browser-gpu true
+```
+
+```bash [Bash]
+./butler-sheet-icons qseow create-sheet-thumbnails \
+  --host sense.example.com \
+  --appid <app-id> \
+  --browser-gpu true
+```
+
+:::
+
+The same option exists on `qscloud create-sheet-thumbnails`. On a machine without a graphics card, the browser draws WebGL in software instead. That is slower, so if a chart is not finished in the thumbnail, raise `--pagewait`.
+
+In the Docker image, from BSI 5.5.0, these charts appear [without the option](/guide/advanced/docker#webgl-charts).
+
+To find out beforehand whether a machine can draw such charts, run [`browser check --browser-gpu true`](/reference/browser#check-webgl). See also [The graphics card is off by default](/guide/concepts/browser-management#the-graphics-card-is-off-by-default).
+
 ## Authentication Issues
 
 ### Every sheet's thumbnail is a picture of the login screen {#thumbnails-show-the-login-screen}

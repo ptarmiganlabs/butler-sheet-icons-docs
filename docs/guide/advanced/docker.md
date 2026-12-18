@@ -158,6 +158,18 @@ This form is fully supported, and is the right choice where a security policy fi
 
 **The folder is mounted read-only.** A mount ending in `:ro` cannot be written to by anyone. Remove the flag from the folder that receives thumbnails.
 
+## Charts drawn with WebGL {#webgl-charts}
+
+::: warning Changed in BSI 5.5.0
+Earlier images could not draw WebGL at all, so such charts showed their own error message in every thumbnail. If you relied on that to keep a heavy chart out of the thumbnails, [exclude the sheet](/guide/concepts/sheet-exclusion) instead.
+:::
+
+Some charts, such as the Network.qs extension, draw with WebGL, which normally uses a graphics card. The container has none, so its browser draws WebGL in software. The image includes what that needs, and it is on by default. [`--browser-gpu`](/guide/concepts/browser-management#the-graphics-card-is-off-by-default) and `BSI_BROWSER_GPU` make no difference to what you see.
+
+Drawing in software is slow. A sheet with large network charts may not be finished after the default wait of 5 seconds, and its thumbnail then shows the charts part-way, for Network.qs with a "Loading the network" message. Raise `--pagewait` until they are complete. In one test, a sheet with two charts of about 8,000 and 9,000 links was not finished after 10 seconds, and was complete at 30.
+
+`browser check` in the container reports `WebGL 2 : yes, in software`.
+
 ## Air-gapped environments
 
 The Docker image is the easiest way to run Butler Sheet Icons on a server that has no internet access. Everything it needs to open your Qlik Sense sheets and photograph them — including the browser — is already inside the image. Nothing is downloaded at run time.

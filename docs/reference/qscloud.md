@@ -24,6 +24,8 @@ Four options have no default and must be supplied: `--tenanturl`, `--apikey`, `-
 
 `--outputformat json` has the run write a [JSON report](/guide/advanced/json-run-report) for a program to read, instead of only a log for people.
 
+If a chart [shows an error message in the thumbnail](/guide/troubleshooting#webgl-chart-shows-an-error) but draws fine in Qlik Sense, it may need `--browser-gpu true`.
+
 Pick apps with `--appid`, `--collectionid`, or both — see [Selecting apps](#selecting-apps) below.
 
 <!-- generated:cli-options qscloud create-sheet-thumbnails -->

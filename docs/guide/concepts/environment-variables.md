@@ -141,6 +141,17 @@ pass the option on the command line instead — see
 **A variable that is set but empty counts as unset.** A bare `BSI_QSEOW_CST_APP_ID=` line in a systemd
 unit file or a Docker environment file means no app was named, rather than one app with a blank ID.
 
+## Variables shared by several commands {#shared-variables}
+
+Four variables have no command in their name. They describe the machine rather than one command, so you set them once:
+
+| Variable | Option | Effect |
+| --- | --- | --- |
+| `BSI_BROWSER_CACHE_DIR` | `--browser-cache-dir` | Where downloaded browsers are kept. See [Browser Cache Directory](/guide/advanced/browser-cache-directory) |
+| `BSI_BROWSER_EXECUTABLE_PATH` | `--browser-executable-path` | Use a browser that is already installed. See [Browser detection and environment variables](/guide/concepts/browser-detection-and-environment-variables) |
+| `BSI_BROWSER_PAGE_TIMEOUT` | `--browser-page-timeout` | How many seconds to wait for a page to load. Read by both `create-sheet-thumbnails` commands |
+| `BSI_BROWSER_GPU` | `--browser-gpu` | Let the browser use the graphics card, for charts drawn with WebGL. BSI 5.5.0 or later. See [The graphics card is off by default](/guide/concepts/browser-management#the-graphics-card-is-off-by-default) |
+
 ## Behavior and security
 
 - With environment variables set, you can run BSI with minimal parameters.
