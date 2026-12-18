@@ -238,6 +238,14 @@ On QSEoW, a job that passes `--blur-sheet-tag` or `--exclude-sheet-tag` (`BSI_QS
 
 To find out before the next scheduled run, run the job's command once with `--dry-run` after upgrading. If it stops at the tag check, correct the tag name, create the tag, or remove the option. See [A blur tag must exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist).
 
+### Logon credentials alongside `--skip-login` stop a Qlik Sense Cloud run {#upgrading-cloud-skip-login}
+
+A Qlik Sense Cloud job that uses `--skip-login` (or `BSI_QSCLOUD_CST_SKIP_LOGIN=true`) and also passes `--logonuserid` or `--logonpwd`, on the command line or in an environment variable, used to succeed with a warning. From 6.0.0 it fails with exit code `1`.
+
+Remove the two credentials from the job. Nothing else about the run changes, since they were never used. A job needs this if its log, from a run with 5.3.0 or later, has a warning that starts with `CLOUD: --skip-login is set`.
+
+To find out before the next scheduled run, run the job's command once with `--dry-run` after upgrading, from the same folder and with the same environment. If a credential is still set anywhere, it stops before it connects to the tenant. See [Logon credentials are refused alongside `--skip-login`](/guide/configuration/qlik-sense-cloud#skip-login-refuses-logon-credentials).
+
 ### `browser uninstall-all` reads its log level from another variable {#upgrading-uninstall-all-log-level}
 
 The variable is now `BSI_BROWSER_UIA_LOG_LEVEL`. The old name, `BS_BROWSER_UIA_LOG_LEVEL`, lacked the `I` and is no longer read. Nothing fails if a job still sets it: the command logs at the default level instead.
