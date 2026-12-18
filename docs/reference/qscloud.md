@@ -202,6 +202,8 @@ butler-sheet-icons qscloud list-collections \
   --outputformat json
 ```
 
+On BSI 6.0.0 or earlier, a tab in any collection's name or description makes the table output fail. See [`Table data must not contain control characters`](/guide/troubleshooting#tab-in-a-table).
+
 ## See also
 
 - [Browser Commands](/reference/browser)
