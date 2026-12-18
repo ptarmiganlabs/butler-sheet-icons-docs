@@ -157,6 +157,7 @@ export default withMermaid({
           text: "Advanced Topics",
           items: [
             { text: "CI/CD Integration", link: "/guide/advanced/ci-cd" },
+            { text: "JSON Run Report", link: "/guide/advanced/json-run-report" },
             { text: "Docker Usage", link: "/guide/advanced/docker" },
             { text: "Air-Gapped Servers", link: "/guide/advanced/air-gapped" },
             {

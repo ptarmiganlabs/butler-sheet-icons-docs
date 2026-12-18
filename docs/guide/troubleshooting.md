@@ -78,7 +78,7 @@ Those lines were replaced or moved to `verbose` when the [run card](/guide/conce
 
 Two things to keep in mind while adjusting:
 
-- **Exit codes are unchanged** — 0 on success, 1 on any failure — and remain the reliable automation signal.
+- **The exit code remains the reliable automation signal** — 0 on success, 1 on failure, and from BSI 6.0.0, [2 when only part of the work was done](/reference/commands#what-exits-with-2).
 - The `RESULT` block closes every real run **that reaches app processing**. A run that aborts earlier (failed connection test, missing certificates, invalid option) exits 1 with error lines and no `RESULT` block, so do not key success/failure detection on the `RESULT` line alone.
 
 ## Run Failures and Exit Codes {#run-failures-and-exit-codes}
@@ -87,7 +87,7 @@ Two things to keep in mind while adjusting:
 Earlier versions always exited with `0`. If your automation never reported a failure before upgrading, that is why — see [Exit codes and job status](/guide/advanced/ci-cd#exit-codes-and-job-status).
 :::
 
-An exit code of `1` means the run failed, or finished with apps it could not process. Butler Sheet Icons logs a reason. Match the message you see below.
+An exit code of `1` means that nothing succeeded, and `2` that some of the work was done and some could not be (BSI 6.0.0 or later; earlier versions exit with `1` in both cases). See [Exit codes](/reference/commands#exit-codes) for the whole list. Butler Sheet Icons logs a reason. Match the message you see below.
 
 ### `Failed to process N of M app(s)`
 
@@ -103,6 +103,21 @@ Failed to process 1 of 3 app(s)
 **What to do:** find the per-app lines and treat each cause separately. They are ordinary failures — an unreachable engine, an app the account cannot write to, a published app — and are covered by the sections below.
 
 A per-app line reading `Lost the engine session while processing app … at sheet N` is a different case: the connection to Qlik Sense dropped mid-app. See [The connection to Qlik Sense drops in the middle of a run](#engine-session-dropped-mid-run).
+
+### `Only partly processed N of M app(s)` {#only-partly-processed}
+
+::: warning Requires BSI 6.0.0 or later
+Earlier versions counted these apps as failed.
+:::
+
+In each of these apps, at least one sheet was done and at least one could not be. The sheets that were done stay done. Each app has its own line earlier in the log, ending in the reason:
+
+```
+warn: QSEOW PROCESS APP: App a1b2c3d4-... was only partly processed: Failed to create a thumbnail for 1 of 9 sheet(s) in app a1b2c3d4-...
+warn: Only partly processed 1 of 3 app(s)
+```
+
+**What to do:** the reason is one of the two messages further down, [`Failed to update N of M sheet(s)`](#failed-to-update-some-sheets) or [`Failed to create a thumbnail for N of M sheet(s)`](#failed-to-create-a-thumbnail-for-some-sheets). Fix the sheet it names, then run the app again: every sheet in it is done again, which does no harm.
 
 ### `No apps to process`
 
@@ -135,16 +150,18 @@ Also only with `--change-app-owner`. The app was given back to its owner, but ob
 
 **What to do:** in the QMC, under **App objects**, set the owner of each object the line names back to the login user. The log has each object's id. See [The login user's objects could not be given back](/guide/concepts/app-owner-change#not-returned).
 
-### `Failed to update N of M sheet(s) in app <id>`
+### `Failed to update N of M sheet(s) in app <id>` {#failed-to-update-some-sheets}
 
-One or more sheets in an app could not be updated, or their icons could not be removed. The app is reported as failed, and therefore so is the run.
+One or more sheets in an app could not be updated, or their icons could not be removed.
+
+From BSI 6.0.0, the app is reported as **partly done** if at least one of its other sheets was updated, and the run exits with `2`. If no sheet was, the app is reported as failed. Before 6.0.0 the app was always reported as failed, and the run exited with `1`.
 
 ```
 CLOUD UPDATE SHEETS: Failed to update sheet 1 ('Sales overview', ID abc-123) in app 97089caf: Sheet is read-only
 Failed to update 1 of 2 sheet(s) in app 97089caf
 ```
 
-Every other sheet is still attempted first, and the engine session is always released — only at the end is the app reported as failed.
+Every other sheet is still attempted first, and the engine session is always released.
 
 **Reading the counts:** the number is of sheets Butler Sheet Icons **tried** to update. Sheets deliberately left alone — because you excluded them, or because no thumbnail was generated for them — are counted in neither figure. So "1 of 2" means two sheets were attempted and one failed, regardless of how many sheets the app has in total.
 
@@ -154,7 +171,7 @@ The per-sheet line names the sheet by title and ID, which is what you need to fi
 
 ### `Failed to create a thumbnail for N of M sheet(s) in app <id>` {#failed-to-create-a-thumbnail-for-some-sheets}
 
-One or more sheets in an app could not be captured — most often because the sheet took longer to render than `--pagewait` allows. The app is reported as failed, and so is the run.
+One or more sheets in an app could not be captured — most often because the sheet took longer to render than `--pagewait` allows. As with sheets that could not be updated, the app is reported as partly done, and the run exits with `2`, if its other sheets got their thumbnails (BSI 6.0.0 or later). Otherwise the app is reported as failed.
 
 ```
 Failed to create a thumbnail for 1 of 9 sheet(s) in app a1b2c3d4-...
@@ -164,7 +181,7 @@ Failed to create a thumbnail for 1 of 9 sheet(s) in app a1b2c3d4-...
 On Qlik Sense Enterprise on Windows, one uncapturable sheet used to discard the whole app — no thumbnails were uploaded and nothing changed, even for the eight sheets that captured fine. From 5.0.0 the sheets that were captured are uploaded and applied; only the one that failed keeps the icon it already had. Qlik Sense Cloud has always uploaded and applied the sheets that were captured; on that point the two platforms now match.
 :::
 
-This changes what a **failed** QSEoW run leaves behind: it can now have applied new thumbnails to some sheets even though the run reports failure. The run report lists the sheets that were updated, so the account of what changed is accurate rather than reporting zero for work that was done. A sheet that failed is never left pointing at an image that was not created — if it had a thumbnail before, it still points at that one.
+This changes what such a QSEoW run leaves behind: it can now have applied new thumbnails to some sheets even though the run did not succeed. The run report lists the sheets that were updated, so the account of what changed is accurate rather than reporting zero for work that was done. A sheet that failed is never left pointing at an image that was not created — if it had a thumbnail before, it still points at that one.
 
 ::: tip An empty sheet no longer causes this — BSI 5.5.2 or later
 A sheet with no objects on it shows Qlik Sense's "get started" placeholder rather than a sheet, and used to fail like this with `--includesheetpart` `1`, `2` or `3`, the log line ending in ``Waiting for selector `#grid-wrap` failed``. From 5.5.2 such a sheet is skipped instead, with the reason `no objects on the sheet`, and the app succeeds. See [Sheets that are always skipped](/guide/concepts/sheet-exclusion#sheets-that-are-always-skipped).
@@ -372,7 +389,7 @@ An app is saved once, after all of its sheets have been dealt with. If the run f
 
 With [`--change-app-owner`](/guide/concepts/app-owner-change), the app's owner is changed and given back even when the app fails. A summary with no `NOT RESTORED` or `NOT RETURNED` line means every owner was put back. See [`NOT RESTORED` in the summary](#app-owner-not-restored) if there is one.
 
-One exception, from BSI 5.0.0: if the app was captured but **one of its sheets could not be**, the sheets that succeeded are saved even though the run reports failure — see [`Failed to create a thumbnail for N of M sheet(s)`](#failed-to-create-a-thumbnail-for-some-sheets). Re-running is still a clean retry: every sheet is captured again from scratch.
+One exception, from BSI 5.0.0: if the app was captured but **one of its sheets could not be**, the sheets that succeeded are saved even though the run does not report success — see [`Failed to create a thumbnail for N of M sheet(s)`](#failed-to-create-a-thumbnail-for-some-sheets). Re-running is still a clean retry: every sheet is captured again from scratch.
 
 ### A thumbnail shows a loading screen instead of the sheet {#thumbnail-shows-loading-screen}
 
