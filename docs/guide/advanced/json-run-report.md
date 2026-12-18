@@ -301,7 +301,7 @@ Filter on `type`. For example, to print each app's outcome as it finishes:
 
 Two cases keep their own exit code. If the run was already being stopped, by Ctrl-C, `docker stop` or a `stop` on standard input, it exits the way that stop does. If the report had already been written, it exits with the code the report states.
 
-Without `--outputformat json` the log goes to standard output, and closing that during a run stops it in the same clean way. See [A closed output pipe is not a crash](/guide/advanced/crash-dumps#a-closed-output-pipe-is-not-a-crash).
+Without `--outputformat json` the log goes to standard output, and closing that during a run stops it in the same clean way. See [During a run, the run stops cleanly first](/guide/advanced/crash-dumps#closed-log-stops-cleanly).
 
 ## What the report never contains {#what-the-report-never-contains}
 

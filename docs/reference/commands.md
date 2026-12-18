@@ -123,7 +123,7 @@ A run whose output goes into a pipe that stops reading — `| head`, a pager you
 
 **It is deliberately not `0`.** Piping to `head` usually cuts a run short rather than letting it finish, and the exit code is meant to tell a scheduler whether the run did its job. Reporting success for work that was abandoned would be misleading.
 
-From BSI 6.0.0, a run that is working through apps does not break off where it is. It [stops cleanly first](/guide/advanced/crash-dumps#a-closed-output-pipe-is-not-a-crash), the way Ctrl-C stops it, and then exits with `141`. With `--outputformat json`, only the log's pipe (standard error) does this: see [When the reader goes away](/guide/advanced/json-run-report#when-the-reader-goes-away).
+From BSI 6.0.0, a run that is working through apps does not break off where it is. It [stops cleanly first](/guide/advanced/crash-dumps#closed-log-stops-cleanly), the way Ctrl-C stops it, and then exits with `141`. With `--outputformat json`, only the log's pipe (standard error) does this: see [When the reader goes away](/guide/advanced/json-run-report#when-the-reader-goes-away).
 
 In practice this affects almost nobody:
 
