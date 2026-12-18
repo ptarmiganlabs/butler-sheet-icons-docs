@@ -135,6 +135,31 @@ butler-sheet-icons qseow create-sheet-thumbnails \
 
 If neither matches anything, the run reports `No apps to process` and exits 1 — see [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes).
 
+#### The tag must exist {#qliksensetag-must-exist}
+
+::: warning Changed in BSI 6.0.0
+Before 6.0.0, a tag that did not exist, because it was misspelled or had been renamed in the QMC, simply matched no apps. With `--appid` as well, the run processed the apps named there and reported success, so a misspelled tag in a scheduled job could go unnoticed for a long time.
+:::
+
+From 6.0.0, Butler Sheet Icons checks the tag before it reads the list of apps. If the tag does not exist in the Qlik Sense repository, the run does not start, and it exits with `1`. That goes for both commands that take `--qliksensetag`, `create-sheet-thumbnails` and [`remove-sheet-icons`](#remove-sheet-icons), and for their [dry runs](/guide/concepts/dry-run).
+
+The log says which tag was not found, and lists up to 25 of the tags that do exist:
+
+```text
+error: --qliksensetag names a tag that does not exist in the Qlik Sense repository: "Montly". Without it the apps it should select would be left out of the run, so the run was not started.
+error: Tags that exist in the Qlik Sense repository (3): "Finance", "Monthly", "updateSheetThumbnails".
+error: Check the spelling of the tag, or create it in the QMC (Tags) and put it on the apps (Apps). If the tag is there, check that the account named by --apiuserdir/--apiuserid may read it.
+```
+
+The check asks one question: is there a tag with this name in the QMC, under **Tags**?
+
+- **A tag that exists but is on no app** works as before. Without `--appid`, the run stops with `No apps to process`. With it, the apps named there are processed.
+- **The repository is asked as the API user**, the account named by `--apiuserdir` and `--apiuserid`. If security rules keep that account from reading a tag, the tag counts as missing even though you can see it in the QMC.
+- **Upper and lower case do not matter.** `monthly` finds a tag named `Monthly`.
+- **Spaces around a tag name are part of the name.** A trailing space in `set BSI_QSEOW_CST_QLIKSENSE_TAG=Monthly ` in a Windows batch file asks for the tag `"Monthly "`, and the message shows the space inside the quotes.
+- **An empty value, or one made only of spaces, means no tag**, as before. This differs from [`--blur-sheet-tag` and `--exclude-sheet-tag`](/guide/concepts/sheet-blurring#a-blur-tag-must-exist), where a value made only of spaces stops the run.
+- **If the repository cannot be asked**, for example because the repository service does not answer, the run does not start either.
+
 ### Example: create thumbnails
 
 ```bash
@@ -243,7 +268,7 @@ butler-sheet-icons qseow remove-sheet-icons \
   --secure true
 ```
 
-If neither `--appid` nor `--qliksensetag` matches anything, the run reports `No apps to process` and exits 1 — see [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes).
+If neither `--appid` nor `--qliksensetag` matches anything, the run reports `No apps to process` and exits 1 — see [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes). From BSI 6.0.0, the tag must also exist in the QMC. If it does not, the run stops before it opens any app: see [The tag must exist](#qliksensetag-must-exist).
 
 ## See also
 

@@ -552,6 +552,8 @@ To set up tag-based updates:
 
 3. **Run BSI**: Use the `--qliksensetag updateSheetThumbnails` option
 
+The tag must exist in the QMC before the run. From BSI 6.0.0, a misspelled tag, or one that has been renamed, stops the run before its first app with exit code `1`. See [The tag must exist](/reference/qseow#qliksensetag-must-exist).
+
 ## Complete Configuration Example
 
 ### Environment Variables

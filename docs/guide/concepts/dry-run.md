@@ -194,7 +194,7 @@ The exit code says how much could be planned:
 | Exit code | Meaning                                                                                                                                                   |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0`       | Every app could be planned, even if every sheet in it was excluded. Check the report rather than the exit code for that                                    |
-| `1`       | Nothing could be planned. A certificate is missing, [a sheet tag does not exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist), no apps matched, or none of the apps exists or can be read. The real run would exit with `1` as well |
+| `1`       | Nothing could be planned. A certificate is missing, [a tag does not exist](/guide/troubleshooting#tag-does-not-exist), no apps matched, or none of the apps exists or can be read. The real run would exit with `1` as well |
 | `2`       | Some apps could be planned and some could not                                                                                                             |
 
 ::: warning Changed in BSI 6.0.0
