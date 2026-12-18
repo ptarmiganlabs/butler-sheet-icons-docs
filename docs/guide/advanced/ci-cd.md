@@ -234,6 +234,7 @@ esac
 
 - [Exit codes](/reference/commands#exit-codes): what each exit code means, and what counts as a failure
 - [JSON Run Report](/guide/advanced/json-run-report): which apps were updated, for a program to read
+- [Stopping a run from another program](/guide/concepts/interrupting-a-run#stop-on-stdin): a clean stop that works on Windows too
 - [Environment variables](/guide/concepts/environment-variables): naming scheme and examples
 - [Docker usage](/guide/advanced/docker): tips and troubleshooting for running BSI in containers
 - [Sheet exclusion](/guide/concepts/sheet-exclusion) and [Sheet blurring](/guide/concepts/sheet-blurring): control visibility vs. privacy in pipelines
