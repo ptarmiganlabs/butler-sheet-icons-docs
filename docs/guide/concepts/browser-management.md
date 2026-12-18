@@ -159,20 +159,39 @@ One exact Chrome build, decided by the browser automation library Butler Sheet I
 Every run says which build it resolved to:
 
 ```
-info: Browser version "recommended" resolved to chrome build 151.0.7922.71 (the build this version of Butler Sheet Icons is tested with)
+info: Browser version "recommended" resolved to chrome build 157.0.8103.50 (the build this version of Butler Sheet Icons is tested with)
 ```
 
-**BSI 5.0.0 resolves `recommended` to Chrome `151.0.7922.71`.** In 4.1.0 it was `151.0.7922.47`.
+| Butler Sheet Icons | `recommended` is Chrome |
+| --- | --- |
+| 5.5.1 or later | `157.0.8103.50` |
+| 5.0.0 to 5.5.0 | `151.0.7922.71` |
+| 4.1.0 | `151.0.7922.47` |
 
 The practical consequence is that the first run after upgrading downloads the new build, and the previous one stays in the cache until you remove it:
 
 ```bash
 butler-sheet-icons browser list-installed
-butler-sheet-icons browser uninstall --browser-version 151.0.7922.47
+butler-sheet-icons browser uninstall --browser-version 151.0.7922.71
 ```
 
+::: warning Servers without internet access: stage the new build before you upgrade
+Once the recommended build has changed, the one in the server's cache no longer matches. The first run warns about that, tries to download the new build, and fails:
+
+```
+warn: No cached chrome build matches --browser-version "recommended" (build 157.0.8103.50). Cached chrome builds that this machine can run: 151.0.7922.71. ...
+```
+
+Before you upgrade such a server, do one of these:
+
+- **Stage the new build.** Do this if you can. See [Upgrading Butler Sheet Icons](/guide/advanced/air-gapped#upgrading-butler-sheet-icons) on an air-gapped server.
+- **Keep the build you have**, by adding `--browser-version 151.0.7922.71` to the command. The new version has not been tested with that build, so use this only until the new one is in place.
+
+The Docker image is not affected. It uses the Chromium it ships with.
+:::
+
 ::: tip Read the build from the log, not from here
-This page states the build for the release named above. Your run tells you its own answer on the line quoted here, which is the one to trust — particularly if you are on a different version.
+This page states the builds for the releases named above. Your run tells you its own answer on the line quoted here, which is the one to trust — particularly if you are on a different version.
 :::
 
 Chrome's release **channels** are also accepted, and like `stable` they are resolved at run time: `beta`, `dev` and `canary`.
@@ -307,6 +326,31 @@ butler-sheet-icons qscloud create-sheet-icons --headless false ...
 - Great for debugging login issues
 - Visual confirmation of what's happening
 - Easier troubleshooting
+
+## The graphics card is off by default {#the-graphics-card-is-off-by-default}
+
+Butler Sheet Icons usually runs on a server, often a virtual machine or a container. A graphics driver on such a machine is a common cause of browser crashes and hangs, and most sheets do not need the graphics card at all. So the browser starts without it.
+
+The exception is a sheet with charts drawn with WebGL, such as the Network.qs extension. Without the graphics card they [show an error message in the thumbnail](/guide/troubleshooting#webgl-chart-shows-an-error).
+
+::: warning Requires BSI 5.5.0 or later
+Earlier versions do not have `--browser-gpu`, and cannot draw WebGL charts.
+:::
+
+`--browser-gpu true` lets the browser use the graphics card:
+
+- **On a machine with a graphics card**, WebGL charts draw on it, as they do for a user.
+- **On a machine without one**, the browser draws WebGL in software, with a component called SwiftShader. The charts take longer to draw. If one is not finished when the thumbnail is taken, raise `--pagewait`.
+
+When it is on, the plan printed at the start of a run says `GPU on` in its `browser` row.
+
+You can set `BSI_BROWSER_GPU=true` instead. It is **one variable for every command that has the option**: the two `create-sheet-thumbnails` commands, `browser check` and `doctor check`. Whether the browser may use the graphics card is a setting for the machine, and a check must start the browser the way the real run will. `true`, `yes`, `on` and `1` turn it on; `false`, `no`, `off`, `0` and an empty value leave it off.
+
+The Docker image is different: it [draws WebGL in software](/guide/advanced/docker#webgl-charts) whether or not the option is set.
+
+::: tip Turn it on only where a sheet needs it
+Chrome calls software WebGL "unsafe", because it gives a hostile web page more to work with. Butler Sheet Icons opens only your own Qlik Sense and what its sheets and extensions load, so this matters much less here than in a browser used on the web. It is still a reason to leave the option off when no sheet needs it.
+:::
 
 ## Proxy Server Support {#proxy-server-support}
 

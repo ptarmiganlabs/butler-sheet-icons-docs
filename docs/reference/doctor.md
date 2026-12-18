@@ -122,7 +122,9 @@ Reading it:
   staged a browser and can see it — into a one-glance diagnosis: the browser was staged into *your*
   profile, and the scheduled task is looking in a different one.
 - **`Launch test` is the part that matters.** Finding a browser proves much less than starting it.
-  A browser that is present but cannot run here fails at this step, not earlier.
+  A browser that is present but cannot run here fails at this step, not earlier. From BSI 5.5.0 it
+  also has a `WebGL 2` row, which says whether charts drawn with WebGL will appear in thumbnails.
+  [`browser check`](/reference/browser#check-webgl) explains its values.
 - **The note before `Result:` is always printed** and cannot be turned off. Butler Sheet Icons is
   reasoning from what it can see on one machine. It cannot see group policy, antivirus rules, proxy
   configuration, or Qlik Sense itself. Read any suggested command before running it on production.
@@ -369,9 +371,11 @@ above discards. Capture both when investigating:
 butler-sheet-icons doctor check --outputformat json > report.json 2> report.log
 ```
 
-This applies to `--outputformat json` only. Every other Butler Sheet Icons command, including
-`doctor check` without the flag, writes its whole log to standard output as it always has, so
-existing scripts that capture output with `> bsi.log` are unaffected.
+This applies to `--outputformat json` only. Without it, `doctor check` writes its whole log to
+standard output, as every other Butler Sheet Icons command does, so existing scripts that capture
+output with `> bsi.log` are unaffected. From BSI 6.0.0 the thumbnail and icon-removal commands have
+the option too, and write a different document: see
+[JSON Run Report](/guide/advanced/json-run-report).
 
 ## Checks that need the network {#doctor-allow-network}
 
@@ -397,6 +401,7 @@ reaching a Qlik Sense host, for instance — are the ones being added next.
 | `--browser-version <version>`      | `BSI_DOCTOR_C_BROWSER_VERSION` | Browser build to check for. Either a keyword - "recommended" for the build Butler Sheet Icons is tested with, "stable" for the newest stable release, or a release channel such as "beta" - or an exact version: a milestone ("151"), a build prefix ("151.0.7922") or a full build id ("151.0.7922.77"). Use "butler-sheet-icons browser list-available" to see what is available. | `recommended` | -                     |
 | `--browser-cache-dir <directory>`  | `BSI_BROWSER_CACHE_DIR`        | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise.                                                                                                                              | -             | -                     |
 | `--browser-executable-path <path>` | `BSI_BROWSER_EXECUTABLE_PATH`  | Full path to a browser executable to use, for example a Microsoft Edge or Google Chrome already installed on this machine. Butler Sheet Icons then neither downloads nor manages a browser. Takes precedence over PUPPETEER_EXECUTABLE_PATH. If the file does not exist the run stops rather than downloading a browser instead.                                                    | -             | -                     |
+| `--browser-gpu [true\|false]`      | `BSI_BROWSER_GPU`              | Let the browser use the GPU, so charts drawn with WebGL (for example the Network.qs extension) appear in thumbnails instead of an error message. Where there is no GPU, as on most servers and in containers, WebGL is drawn in software instead. Off by default, because GPU drivers on servers and in containers can make the browser unstable.                                   | `false`       | -                     |
 | `--headless <true\|false>`         | `BSI_DOCTOR_C_HEADLESS`        | Headless (=not visible) browser (true, false)                                                                                                                                                                                                                                                                                                                                       | `true`        | -                     |
 | `--skip-launch [true\|false]`      | `BSI_DOCTOR_C_SKIP_LAUNCH`     | Find a browser but do not start it. Faster, and useful where starting a browser is not allowed - but it leaves the most valuable part of the check undone.                                                                                                                                                                                                                          | `false`       | -                     |
 | `-h, --help`                       | -                              | display help for command                                                                                                                                                                                                                                                                                                                                                            | -             | `-h`                  |

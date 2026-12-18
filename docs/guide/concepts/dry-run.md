@@ -30,9 +30,11 @@ bad API key fails loudly on the first request. The dangerous part is **sheet sel
 which fails silently** (see [Sheet exclusion](/guide/concepts/sheet-exclusion) and
 [Sheet blurring](/guide/concepts/sheet-blurring)):
 
-- A misspelled `--exclude-sheet-tag` or `--blur-sheet-tag` behaves exactly as if the option
+- A misspelled `--exclude-sheet-title` or `--blur-sheet-title` behaves exactly as if the option
   was never given. For the blur rule that means publishing readable thumbnails you believed
-  were blurred.
+  were blurred. (So did a misspelled sheet tag before BSI 6.0.0. Now
+  [a tag that does not exist stops the run](/guide/concepts/sheet-blurring#a-blur-tag-must-exist),
+  dry or not.)
 - `--appid` and the tag/collection selectors are additive: a tag that matches more apps than
   you expected updates more apps than you expected.
 - `--exclude-sheet-number` counts sheet positions in Butler Sheet Icons' processing order,
@@ -129,15 +131,15 @@ Nothing was changed. Re-run without --dry-run to apply.
 Things to check before running for real:
 
 - **The `Would do` column.** If you passed a blur option and no row says `blurred`, the rule
-  matched nothing — check the tag or title spelling. This situation is exactly what the dry
-  run exists to catch.
+  matched nothing — check the spelling of the title, or whether any sheet in the app carries
+  the tag. This situation is exactly what the dry run exists to catch.
 - **The `apps` line in the `PLAN` block.** If the tag or collection matched more apps than
   you expected, the real run would update more apps than you expected. `selected twice`
   counts apps that were both named and matched — they are processed once.
 - **`PLAN INCOMPLETE` or `could not be fully planned` lines.** If an app or sheet could not
   be read, the report says so explicitly rather than presenting a partial plan as complete —
   and it withholds the "re-run without `--dry-run`" invitation until the plan is complete.
-  The exit code is 1 in that case.
+  The exit code is then not 0 either: see [Exit code](#exit-code) below.
 
 For the two `remove-sheet-icons` commands the column reads `clear icon` instead, and sheets
 that currently have no icon are marked `(no icon currently set)`. The real run agrees with that
@@ -187,7 +189,17 @@ Neither removal command has exclude or blur rules, so there are none to apply.
 
 ## Exit code
 
-A dry run that cannot be planned at all — missing certificate, no apps matched, an app that
-does not exist or cannot be read — exits 1, exactly as the real run would. A plan that
-completes exits 0, even when every sheet was excluded; check the report rather than the exit
-code for that.
+The exit code says how much could be planned:
+
+| Exit code | Meaning                                                                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`       | Every app could be planned, even if every sheet in it was excluded. Check the report rather than the exit code for that                                    |
+| `1`       | Nothing could be planned. A certificate is missing, [a tag does not exist](/guide/troubleshooting#tag-does-not-exist), no apps matched, or none of the apps exists or can be read. The real run would exit with `1` as well |
+| `2`       | Some apps could be planned and some could not                                                                                                             |
+
+::: warning Changed in BSI 6.0.0
+Before 6.0.0, a plan that was complete for only some of the apps exited with `1`.
+:::
+
+A [JSON report](/guide/advanced/json-run-report) of the plan, for a program to read, is
+available with `--outputformat json` (BSI 6.0.0 or later).

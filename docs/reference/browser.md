@@ -73,6 +73,7 @@ it runs every check Butler Sheet Icons has, including all of the ones on this pa
 | `--browser-version <version>`      | `BSI_BROWSER_C_BROWSER_VERSION` | Browser build to check for. Either a keyword - "recommended" for the build Butler Sheet Icons is tested with, "stable" for the newest stable release, or a release channel such as "beta" - or an exact version: a milestone ("151"), a build prefix ("151.0.7922") or a full build id ("151.0.7922.77"). Use "butler-sheet-icons browser list-available" to see what is available. | `recommended` | -                  |
 | `--browser-cache-dir <directory>`  | `BSI_BROWSER_CACHE_DIR`         | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise.                                                                                                                              | -             | -                  |
 | `--browser-executable-path <path>` | `BSI_BROWSER_EXECUTABLE_PATH`   | Full path to a browser executable to use, for example a Microsoft Edge or Google Chrome already installed on this machine. Butler Sheet Icons then neither downloads nor manages a browser. Takes precedence over PUPPETEER_EXECUTABLE_PATH. If the file does not exist the run stops rather than downloading a browser instead.                                                    | -             | -                  |
+| `--browser-gpu [true\|false]`      | `BSI_BROWSER_GPU`               | Let the browser use the GPU, so charts drawn with WebGL (for example the Network.qs extension) appear in thumbnails instead of an error message. Where there is no GPU, as on most servers and in containers, WebGL is drawn in software instead. Off by default, because GPU drivers on servers and in containers can make the browser unstable.                                   | `false`       | -                  |
 | `--headless <true\|false>`         | `BSI_BROWSER_C_HEADLESS`        | Headless (=not visible) browser (true, false)                                                                                                                                                                                                                                                                                                                                       | `true`        | -                  |
 | `--skip-launch [true\|false]`      | `BSI_BROWSER_C_SKIP_LAUNCH`     | Find a browser but do not start it. Faster, and useful where starting a browser is not allowed - but it leaves the most valuable part of the check undone.                                                                                                                                                                                                                          | `false`       | -                  |
 | `-h, --help`                       | -                               | display help for command                                                                                                                                                                                                                                                                                                                                                            | -             | `-h`               |
@@ -80,7 +81,7 @@ it runs every check Butler Sheet Icons has, including all of the ones on this pa
 <!-- /generated:cli-options -->
 
 ::: tip Pass the same browser options your real runs use
-If your `qseow create-sheet-thumbnails` command sets `--browser-cache-dir` or `--browser-executable-path`, set them here too. Otherwise the check reports on a different browser cache than your real runs use, and a pass here proves nothing about them.
+If your `qseow create-sheet-thumbnails` command sets `--browser-cache-dir`, `--browser-executable-path` or `--browser-gpu`, set them here too. Otherwise the check looks at another browser cache, or starts the browser in another way, than your real runs do, and a pass here proves nothing about them.
 :::
 
 #### What it checks {#check-what-it-checks}
@@ -93,9 +94,40 @@ Five things, in the order the report prints them:
 | `Browser executable` | Whether a browser was named with `--browser-executable-path` or `BSI_BROWSER_EXECUTABLE_PATH`, and whether that file is there                           |
 | `Browser cache`     | Where the cache is, whether this account can read it, whether it will be consulted at all, and which browser builds are in it — each marked usable or not |
 | `Selection`         | Which browser a real run would actually pick, and where it is                                                                                           |
-| `Launch test`       | The selected browser is started and asked for its version number, then closed again                                                                     |
+| `Launch test`       | The selected browser is started and asked for its version number and, from BSI 5.5.0, whether it can [draw WebGL 2](#check-webgl). Then it is closed again |
 
 The last one is the point. A browser file being in the right place proves much less than the browser actually starting: antivirus software, missing system libraries and browser builds BSI cannot drive all produce a browser that looks perfectly fine on disk and fails the moment it is used.
+
+#### Can it draw WebGL charts? {#check-webgl}
+
+::: warning Requires BSI 5.5.0 or later
+Earlier versions do not report this.
+:::
+
+Some charts, such as the Network.qs extension, need WebGL 2, and [show an error message in the thumbnail](/guide/troubleshooting#webgl-chart-shows-an-error) without it. The `WebGL 2` row of the launch test says whether the browser offers it. Run the check with the setting the real run will use:
+
+::: code-group
+
+```powershell [PowerShell]
+.\butler-sheet-icons.exe browser check --browser-gpu true
+```
+
+```bash [Bash]
+./butler-sheet-icons browser check --browser-gpu true
+```
+
+:::
+
+| `WebGL 2` row | Meaning | Finding |
+| --- | --- | --- |
+| `yes` | Drawn on the graphics card. The next row, `WebGL renderer`, names it | `BSI-BROWSER-024` |
+| `yes, renderer not disclosed` | The charts will appear. The browser does not say whether it draws them on a graphics card or in software | `BSI-BROWSER-024` |
+| `yes, in software` | The charts will appear, but take longer to draw | `BSI-BROWSER-025` |
+| `no - GPU off, see --browser-gpu` | The default. Charts drawn with WebGL will show an error. Turn the option on if a sheet needs it | `BSI-BROWSER-026` |
+| `no, although --browser-gpu is on` | A warning. The browser offers no WebGL even in software. The Chromium of a Linux distribution may need SwiftShader installed separately | `BSI-BROWSER-027` |
+| `not checked` | A warning. The browser started, but could not be asked | `BSI-BROWSER-028` |
+
+None of these changes the result or the exit code. A run without WebGL still writes every thumbnail, and only the charts that need WebGL come out wrong.
 
 #### The exit code {#check-exit-code}
 
@@ -324,7 +356,7 @@ error: option '--headless <true|false>' argument 'maybe' is invalid. "maybe" is 
 - **It makes no network requests of its own.** This is a hard rule, not a side effect: a diagnostic that hangs waiting for a DNS lookup on an air-gapped server is worse than no diagnostic at all. The check never downloads a browser and never contacts the browser vendor, even when the report says a real run would have to — see [How to read the output](#check-reading-the-output).
 - **It never contacts Qlik Sense.** It tells you nothing about whether your certificates, virtual proxy or credentials are correct.
 - **It changes nothing.** It installs nothing, downloads nothing and deletes nothing.
-- **It does not open a web page.** The browser is started, asked for its version, and closed.
+- **It does not open a web page.** The browser is started, asked for its version and, on a blank page, whether it can draw WebGL 2, and then closed.
 
 #### When to run it {#check-when-to-run}
 
@@ -623,13 +655,28 @@ butler-sheet-icons browser uninstall-all [options]
 
 <!-- generated:cli-options browser uninstall-all -->
 
-| Option                            | Environment Variable       | Description                                                                                                                                                                                                                                            | Default | Example            |
-| --------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------ |
-| `--log-level, --loglevel <level>` | `BS_BROWSER_UIA_LOG_LEVEL` | Log level (choices: error, warn, info, verbose, debug, silly)                                                                                                                                                                                          | `info`  | `--loglevel error` |
-| `--browser-cache-dir <directory>` | `BSI_BROWSER_CACHE_DIR`    | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise. | -       | -                  |
-| `-h, --help`                      | -                          | display help for command                                                                                                                                                                                                                               | -       | `-h`               |
+| Option                            | Environment Variable        | Description                                                                                                                                                                                                                                            | Default | Example            |
+| --------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------ |
+| `--log-level, --loglevel <level>` | `BSI_BROWSER_UIA_LOG_LEVEL` | Log level (choices: error, warn, info, verbose, debug, silly)                                                                                                                                                                                          | `info`  | `--loglevel error` |
+| `--browser-cache-dir <directory>` | `BSI_BROWSER_CACHE_DIR`     | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise. | -       | -                  |
+| `-h, --help`                      | -                           | display help for command                                                                                                                                                                                                                               | -       | `-h`               |
 
 <!-- /generated:cli-options -->
+
+#### The log level variable was renamed in 6.0.0 {#uninstall-all-log-level-variable}
+
+::: warning Changed in BSI 6.0.0
+The environment variable that sets this command's log level is now `BSI_BROWSER_UIA_LOG_LEVEL`. Before 6.0.0 it was `BS_BROWSER_UIA_LOG_LEVEL`, with the `I` missing: a typo in Butler Sheet Icons, not a convention. The old name is no longer read.
+:::
+
+| Before 6.0.0               | From 6.0.0                  |
+| -------------------------- | --------------------------- |
+| `BS_BROWSER_UIA_LOG_LEVEL` | `BSI_BROWSER_UIA_LOG_LEVEL` |
+
+- **If you set the old name**, rename it. Nothing fails if you don't, and Butler Sheet Icons does not warn about it: the command just logs at the default level, `info`.
+- **If you already set the new name**, it had no effect before 6.0.0, and now it does. Its value must be one of the six log levels in the table above. Any other value stops the command before it removes anything, with exit code `1`, unless you also give `--loglevel` on the command line.
+
+`--loglevel` is unchanged, and still takes precedence over the variable. The other commands' variables already started with `BSI_`.
 
 **Example (macOS):**
 

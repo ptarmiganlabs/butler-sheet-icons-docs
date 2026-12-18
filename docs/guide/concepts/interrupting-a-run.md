@@ -98,23 +98,178 @@ default.
 
 If shutdown somehow cannot finish, two things end it anyway:
 
-- **Press Ctrl-C a second time.** It exits immediately.
+- **Press Ctrl-C a second time**, or write a second `stop` if the run was started with
+  [`--stop-on-stdin`](#stop-on-stdin). It exits immediately.
 - **It gives up on its own after eight seconds**, prints whatever the summary holds by then,
   and exits — so an unattended container job is never left hanging.
+
+## Stopping a run from another program {#stop-on-stdin}
+
+::: warning Requires BSI 6.0.0 or later
+Earlier versions do not have `--stop-on-stdin`, and stop with
+`error: unknown option '--stop-on-stdin'`.
+:::
+
+Ctrl-C covers a person at a terminal, and `docker stop` covers a container. The third case is a
+program that starts Butler Sheet Icons itself, such as a script, a scheduler or a service, and
+later needs to stop the run.
+
+On Linux and macOS that program can send SIGTERM. On Windows it cannot: one program has no way to
+send another a Ctrl-C or a SIGTERM there, and the usual way to end a process kills Butler Sheet
+Icons on the spot. There is then no summary and no report, and the browser is left behind.
+
+`--stop-on-stdin` works on every platform. The run reads its standard input, and when the line
+`stop` arrives it does what it does on the first Ctrl-C: it stops as soon as it can, closes the
+browser, prints the summary of what it had done, and writes the
+[JSON report](/guide/advanced/json-run-report) if you asked for one. It exits with `143`:
+
+```
+warn: Stop requested on standard input. Stopping the run and reporting what has already been done - write stop again to exit immediately.
+```
+
+What counts as a stop:
+
+- **The line `stop`**, in upper or lower case, with or without spaces around it, and with either
+  kind of line ending. Other lines are ignored, and the first of them gets a warning in the log.
+- **A second `stop`** exits at once, like a second Ctrl-C.
+- **Standard input closing before any `stop`.** This is how a run notices that the program that
+  started it has gone: when that program ends or crashes, its end of the pipe closes with it.
+  Without this, the run would carry on to the end with nobody left to read the result.
+
+Standard input closing _after_ a stop changes nothing, whether the stop was a `stop`, a Ctrl-C or a
+SIGTERM. When a run ends by itself it stops reading standard input, so a program that keeps the
+pipe open does not hold it up.
+
+### Keep standard input open until you want to stop {#stop-on-stdin-keep-open}
+
+Because a closed standard input counts as a stop, your program must start the run with standard
+input connected to a pipe that it keeps open. It writes `stop` only when it wants the run to stop.
+
+::: code-group
+
+```powershell [PowerShell]
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = 'C:\butler-sheet-icons\butler-sheet-icons.exe'
+$psi.Arguments = 'qseow create-sheet-thumbnails <your usual options> --stop-on-stdin'
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$run = [System.Diagnostics.Process]::Start($psi)
+
+# Later, when the run has to stop:
+$run.StandardInput.WriteLine('stop')
+$run.StandardInput.Flush()
+
+$run.WaitForExit()
+$run.ExitCode   # 143 if it was stopped
+```
+
+```python [Python]
+import subprocess
+
+run = subprocess.Popen(
+    [
+        "butler-sheet-icons", "qseow", "create-sheet-thumbnails",
+        # ... your usual options ...
+        "--stop-on-stdin",
+    ],
+    stdin=subprocess.PIPE,
+    text=True,
+)
+
+# Later, when the run has to stop:
+run.stdin.write("stop\n")
+run.stdin.flush()
+
+exit_code = run.wait()  # 143 if it was stopped; 0, 1 or 2 if it finished first
+```
+
+```js [Node.js]
+import { spawn } from 'node:child_process';
+
+const run = spawn(
+    'butler-sheet-icons',
+    ['qseow', 'create-sheet-thumbnails', /* your usual options */ '--stop-on-stdin'],
+    { stdio: ['pipe', 'inherit', 'inherit'] }
+);
+
+run.on('exit', (code) => console.log(`exit code ${code}`)); // 143 if it was stopped
+
+// Later, when the run has to stop. Do not call run.stdin.end() before then.
+run.stdin.write('stop\n');
+```
+
+```bash [Bash]
+# To try it by hand: send a stop after 20 seconds, and keep the pipe open after it
+(sleep 20; echo stop; sleep 60) |
+  ./butler-sheet-icons qseow create-sheet-thumbnails <your usual options> --stop-on-stdin
+```
+
+:::
+
+::: warning In Python, not `subprocess.run()` and not `communicate()`
+`subprocess.run(..., stdin=subprocess.PIPE)` and `Popen.communicate()` close standard input as soon
+as the run starts. With `--stop-on-stdin` that is a stop, and the run ends before it has done
+anything. Use `Popen` as above, and keep `run.stdin` open.
+:::
+
+### If your program goes away {#if-your-program-goes-away}
+
+If your program crashes or is killed, its end of the pipe closes, and the run stops cleanly with
+`143`, as if your program had written `stop`.
+
+You do not need `--stop-on-stdin` for that if your program reads the run's log through a pipe. From
+BSI 6.0.0, a run whose log is closed [stops in the same clean way](/guide/advanced/crash-dumps#closed-log-stops-cleanly),
+and exits with `141`.
+
+A program that holds both pipes closes both when it goes away, and the exit code can then be either
+`143` or `141`, depending on which of the two the run notices first. Treat both as "stopped because
+my program went away". With `--outputformat json`, the report
+[says which of them it was](/guide/advanced/json-run-report#what-stopped-the-run).
+
+### Where it cannot be used
+
+- **At a terminal.** Ctrl-C already works there, so the run refuses `--stop-on-stdin` with an error
+  rather than read what you type.
+- **With interactive mode** (`-i`), which reads your answers from standard input. The run refuses
+  the combination.
+- **In a run that nothing feeds.** A scheduled task or cron job that starts Butler Sheet Icons
+  directly has nothing connected to its standard input, so `--stop-on-stdin` stops the run the
+  moment it starts. Turn it on only where a program of your own starts the run and holds the pipe.
+- **In Docker without `docker run -i`.** Without `-i` the container's standard input is closed from
+  the start, and the run stops at once. With `--outputformat json`,
+  [leave out `-t`](/guide/advanced/json-run-report#docker-without-t).
+
+All four run commands have the option, dry runs included: `create-sheet-thumbnails` and
+`remove-sheet-icons`, on both [QSEoW](/reference/qseow) and [QS Cloud](/reference/qscloud). Each has
+its own environment variable: `BSI_QSEOW_CST_STOP_ON_STDIN`, `BSI_QSEOW_RSI_STOP_ON_STDIN`,
+`BSI_QSCLOUD_CST_STOP_ON_STDIN` and `BSI_QSCLOUD_RSI_STOP_ON_STDIN`.
+
+::: warning Do not put it in a `.env` file that scheduled runs read
+Set to `true` there, it makes every one of those runs stop as soon as it starts.
+:::
+
+### A stop before the first app
+
+A `stop` that arrives while the run is still connecting to Qlik Sense and choosing its apps ends it
+at once with `143`, the same as a Ctrl-C at that point. There is no summary, because nothing has
+been done yet. With `--outputformat json` the report is still written, and says that the run was
+interrupted.
 
 ## Exit codes
 
 Butler Sheet Icons follows the standard shell convention, so a scheduler or CI job can tell an
 interrupted run apart from a failed one:
 
-| How the run ended                     | Exit code |
-| ------------------------------------- | --------- |
-| Stopped with Ctrl-C (SIGINT)          | `130`     |
-| Stopped with SIGTERM                  | `143`     |
-| Terminal closed or connection dropped | `129`     |
+| How the run ended                                                                    | Exit code |
+| ------------------------------------------------------------------------------------ | --------- |
+| Stopped with Ctrl-C (SIGINT)                                                         | `130`     |
+| Stopped with SIGTERM, or with `stop` on [standard input](#stop-on-stdin)             | `143`     |
+| Terminal closed or connection dropped                                                | `129`     |
+| Stopped because the program reading its log closed it (BSI 6.0.0 or later)           | `141`     |
 
-These sit alongside `0` (everything worked), `1` (something failed) and `141` (the output pipe
-closed) — the full list is in the [command reference](/reference/commands#exit-codes).
+These sit alongside `0` (everything worked), `1` (nothing succeeded) and `2` (only part of the work
+was done, BSI 6.0.0 or later). The full list is in the
+[command reference](/reference/commands#exit-codes).
 
 `129` is the one to expect when a terminal window is closed or an SSH session drops mid-run.
 Butler Sheet Icons treats that like any other stop: it shuts the browser down and reports what
@@ -123,7 +278,9 @@ it had done.
 `143` is the one to watch for in a container or an orchestrator: `docker stop`,
 `kubectl delete pod` and a Kubernetes rolling update all send `SIGTERM`. A job that reports
 `143` was **stopped**, not broken — no Qlik Sense server to investigate, no credentials to
-check. Re-run it and it will pick the work up from scratch.
+check. Re-run it and it will pick the work up from scratch. A run stopped with
+[`--stop-on-stdin`](#stop-on-stdin) exits with `143` too, so a program that stops runs gets the same
+answer on Windows as it gets from SIGTERM on Linux.
 
 An interrupted run never exits `0`, even when nothing went wrong before you stopped it. It did
 not do the job you asked for, and a scheduler must not be told otherwise.

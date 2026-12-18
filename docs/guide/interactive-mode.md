@@ -72,8 +72,8 @@ does what you asked. See [Before anything runs](#before-anything-runs) for the f
 |---|---|
 | **Install a browser into the cache** | [`browser install`](/reference/browser#install) — pick from published versions by typing to filter, or take the recommended build |
 | **Uninstall a browser from the cache** | [`browser uninstall`](/reference/browser#uninstall) — pick from what is actually installed |
-| **Create sheet thumbnails, QSEoW** | [`qseow create-sheet-thumbnails`](/reference/qseow) — 36 options, of which it asks about roughly a third |
-| **Create sheet thumbnails, Qlik Sense Cloud** | [`qscloud create-sheet-thumbnails`](/reference/qscloud) — 25 options, same idea |
+| **Create sheet thumbnails, QSEoW** | [`qseow create-sheet-thumbnails`](/reference/qseow) — 48 options, of which it asks about roughly a third |
+| **Create sheet thumbnails, Qlik Sense Cloud** | [`qscloud create-sheet-thumbnails`](/reference/qscloud) — 32 options, same idea |
 
 Choose **Exit** to leave without doing anything. `Ctrl+C` at any point does the same — nothing is changed
 unless you choose **Run it**.
@@ -121,7 +121,7 @@ info: Browser not found in cache: chrome build 151.0.7922.77. Use "butler-sheet-
 
 ## Creating sheet thumbnails
 
-The two thumbnail commands are where this helps most. `qseow create-sheet-thumbnails` takes 36 options and `qscloud create-sheet-thumbnails` takes 25, so a first run has meant reading `--help`, assembling a long command line, and finding out only at the end that a certificate path or an API key was wrong.
+The two thumbnail commands are where this helps most. `qseow create-sheet-thumbnails` takes 48 options and `qscloud create-sheet-thumbnails` takes 32, so a first run has meant reading `--help`, assembling a long command line, and finding out only at the end that a certificate path or an API key was wrong.
 
 ::: code-group
 
@@ -150,8 +150,8 @@ Answer no to both — the common case — and the count drops sharply:
 
 | Command | Options it declares | Questions asked |
 | --- | --- | --- |
-| `qseow create-sheet-thumbnails` | 36 | 14 |
-| `qscloud create-sheet-thumbnails` | 25 | 10 |
+| `qseow create-sheet-thumbnails` | 48 | 16 |
+| `qscloud create-sheet-thumbnails` | 32 | 10 |
 
 Answer yes and the relevant block is asked in full. Nothing is hidden permanently — the defaults are simply not worth your time when they are already right. On Qlik Sense Cloud the second question reads *"Configure advanced options (schema version, timeouts, browser)?"*, since there are no ports or certificates to set.
 
@@ -179,7 +179,7 @@ On **QSEoW**, the certificate files are checked the moment you name them:
 
 The content library is checked the same way, when you choose it.
 
-Run the same thing as a plain command line and a bad certificate path is reported only after all 36 options have been typed — and a missing content library only after every screenshot has already been taken.
+Run the same thing as a plain command line and a bad certificate path is reported only after the whole command line has been typed — and a missing content library only after every screenshot has already been taken.
 
 ### You choose apps from a list
 
@@ -414,6 +414,10 @@ run to apps you were never shown.
 
 Using `-i` on a command that does not accept it reports `unknown option '-i'` rather than doing something
 unexpected.
+
+From BSI 6.0.0, `-i` cannot be combined with `--outputformat json`: the wizard asks its questions where the
+[JSON report](/guide/advanced/json-run-report) would go. Run the wizard without it, then add
+`--outputformat json` to the command line it shows you at the end.
 
 ## Before anything runs {#before-anything-runs}
 

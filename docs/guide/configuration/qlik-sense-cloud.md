@@ -89,9 +89,33 @@ The `--skip-login` option is experimental and may not work with all SSO configur
 :::
 
 ::: tip Changed in BSI 5.3.0
-- **`--logonuserid` and `--logonpwd` are no longer needed with `--skip-login`.** They used to be required even though they were never used. Given anyway, they are ignored with a warning; a future major release will refuse the combination, so remove them from the job. Without `--skip-login`, both are still required.
+- **`--logonuserid` and `--logonpwd` are no longer needed with `--skip-login`.** They used to be required even though they were never used. From 6.0.0 they [must not be given](#skip-login-refuses-logon-credentials). Without `--skip-login`, both are still required.
 - **`BSI_QSCLOUD_CST_SKIP_LOGIN=false` now turns skip-login off.** Until 5.2.x, setting the variable to *any* value — `false` included — turned it on. Its value is now read: `true`, `1`, `yes` or `on` mean on; `false`, `0`, `no`, `off` or empty mean off; anything else stops the run with a message listing the accepted values. A job that has `=false` and still worked has been skipping login without meaning to, and now signs in with the credentials it is given. `--skip-login false` on the command line works the same way.
 :::
+
+#### Logon credentials are refused alongside `--skip-login` {#skip-login-refuses-logon-credentials}
+
+::: warning Changed in BSI 6.0.0
+From 5.3.0 until 6.0.0, a user id or password given alongside `--skip-login` was ignored with a warning. From 6.0.0 the run stops instead, with exit code `1`.
+:::
+
+With `--skip-login`, nothing is typed into a login page, so a user id or password is never used. One that is still set often means that you expect the run to sign in as that user, while it really works as whoever the browser profile is signed in as.
+
+Butler Sheet Icons therefore stops before it connects to the tenant, in a [dry run](/guide/concepts/dry-run) too. The log names the options and environment variables that are set, never their values:
+
+```text
+error: CLOUD CREATE THUMBNAILS 2: CLOUD: --skip-login is set, so nothing is typed into a login page, but --logonuserid (BSI_QSCLOUD_CST_LOGON_USER_ID), --logonpwd (BSI_QSCLOUD_CST_LOGON_PWD) are set as well. Remove them - from the command line, the environment and any .env file - or drop --skip-login.
+```
+
+Look for the credentials in all the places they can come from:
+
+- the command line: `--logonuserid` and `--logonpwd`;
+- the environment variables `BSI_QSCLOUD_CST_LOGON_USER_ID` and `BSI_QSCLOUD_CST_LOGON_PWD`, set in the scheduler, the shell or the Docker container;
+- a `.env` file in the folder the run starts from. One written for an earlier job that signed in with a password is easy to overlook.
+
+A variable set to nothing, such as a `BSI_QSCLOUD_CST_LOGON_PWD=` line in a `.env` file, counts as not set.
+
+In [interactive mode](/guide/interactive-mode), the wizard tells you at its `--skip-login` question if a credential is already set, instead of letting the run stop on it later.
 
 ## Tenant Configuration
 

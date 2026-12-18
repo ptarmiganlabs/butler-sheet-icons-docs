@@ -20,6 +20,7 @@ butler-sheet-icons <platform> <command> [options]
 | `qscloud` | `remove-sheet-icons`      | Remove thumbnails from QS Cloud apps | `remove-sheet-thumbnails` |
 | `qscloud` | `list-collections`        | List available collections           | —                         |
 | `qseow`   | `create-sheet-thumbnails` | Create thumbnails for QSEoW apps     | `create-sheet-icons`      |
+| `qseow`   | `remove-sheet-icons`      | Remove thumbnails from QSEoW apps    | `remove-sheet-thumbnails` |
 | `browser` | `check`                   | Check this machine can take screenshots | —                      |
 | `browser` | `install`                 | Install browser for BSI              | —                         |
 | `browser` | `list-installed`          | Show installed browsers              | —                         |
@@ -28,8 +29,8 @@ butler-sheet-icons <platform> <command> [options]
 | `browser` | `uninstall-all`           | Remove all browsers                  | —                         |
 | `doctor`  | `check`                   | Diagnose what would stop BSI working | —                         |
 
-::: warning No `remove-sheet-icons` on QSEoW
-Removing sheet icons is available for Qlik Sense Cloud only. There is no `qseow remove-sheet-icons` command — `create-sheet-thumbnails` is the only `qseow` command.
+::: warning `qseow remove-sheet-icons` requires BSI 5.0.0 or later
+Before 5.0.0, sheet icons could only be removed on Qlik Sense Cloud.
 :::
 
 ## Global Options
@@ -53,20 +54,64 @@ These options are available for most commands:
 
 ## Exit codes
 
-::: warning Requires BSI 4.0.0 or later
-Earlier versions always exited with `0`, whatever happened during the run.
+::: warning Changed in BSI 6.0.0
+Before 6.0.0, a run in which some apps failed and a run in which every app failed both exited with `1`. They now have different exit codes. If a script or scheduler checks for `1` specifically, see [Upgrading to 6.0.0](/guide/advanced/ci-cd#upgrading-to-6-0-0).
+
+Before 4.0.0, the exit code was always `0`, whatever happened during the run.
 :::
 
 Every command reports its outcome in the process exit code:
 
-| Exit code | Meaning                                                                       |
-| --------- | ----------------------------------------------------------------------------- |
-| `0`       | The command completed, and everything it was asked to do succeeded.           |
-| `1`       | The command failed, or finished with one or more apps it could not process.   |
-| `130`     | The run was stopped with Ctrl-C (SIGINT) — see [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
-| `141`     | The command's output pipe closed before it finished writing — see below.      |
-| `143`     | The run was stopped with SIGTERM (`docker stop`, `kubectl delete pod`) — see [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
-| `129`     | The terminal was closed or the connection dropped (SIGHUP) — see [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
+| Exit code | Meaning |
+| --------- | --- |
+| `0`       | Everything the command was asked to do succeeded. For a run over apps: every app was processed. |
+| `1`       | Nothing succeeded: the command line was refused, the run stopped before its first app, or every app failed. Also a run that [stopped itself](#what-exits-with-1) to protect the apps that were left. |
+| `2`       | Partly done: some of the work was done and some could not be. See [What exits with 2](#what-exits-with-2). |
+| `130`     | The run was stopped with Ctrl-C (SIGINT). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
+| `143`     | The run was stopped with SIGTERM (`docker stop`, `kubectl delete pod`), or with a `stop` on standard input ([`--stop-on-stdin`](/guide/concepts/interrupting-a-run#stop-on-stdin)). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
+| `129`     | The terminal was closed or the connection dropped (SIGHUP). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
+| `141`     | The program reading the command's output closed it. See [Exit code 141](#exit-code-141). |
+
+A run that was stopped always exits with one of the last four codes, however many apps it had finished by then.
+
+Only the four commands that work through apps report `2`: `create-sheet-thumbnails` and `remove-sheet-icons`, on both QSEoW and QS Cloud, whether you start them directly or from [interactive mode](/guide/interactive-mode). Every other command (`browser`, `doctor`, `qscloud list-collections`) exits with `0` or `1`.
+
+### What exits with 1 {#what-exits-with-1}
+
+- **A command line Butler Sheet Icons refuses:** an option that is missing or misspelled, or a value it does not accept. The reason is printed, and nothing else happens.
+- **A run that stops before its first app.** For example:
+  - the Qlik Sense server or the Qlik Sense Cloud tenant cannot be reached, or the tenant's answer names no user;
+  - the certificate files are missing;
+  - the content library does not exist;
+  - an option names a tag that does not exist in the Qlik Sense repository: [`--qliksensetag`](/reference/qseow#qliksensetag-must-exist), or [`--blur-sheet-tag` or `--exclude-sheet-tag`](/guide/concepts/sheet-blurring#a-blur-tag-must-exist);
+  - the selection (`--appid`, `--qliksensetag`, `--collectionid`) matched no apps at all. Work was requested and none happened, so this is a failure, not a success with nothing to do.
+- **A run in which every app failed.**
+- **A run that stopped itself.** With [`--change-app-owner`](/guide/concepts/app-owner-change), Butler Sheet Icons stops if it cannot give an app back to its original owner. That exits with `1` even when earlier apps were processed, because an app may have been left with the wrong owner and needs your attention.
+
+### What exits with 2 {#what-exits-with-2}
+
+A run in which some of the work was done and some was not:
+
+- **Some apps were processed and some failed.** One bad app does not stop the others: every selected app is still attempted. The log and the summary at the end say which apps failed, and why.
+- **An app was only partly done.** One sheet that cannot be updated does not stop the others in its app either. If at least one sheet got its new thumbnail (or, for `remove-sheet-icons`, had its icon removed) and at least one could not, the app is **partly done**. A run whose only app was partly done exits with `2` too.
+
+The [run card](/guide/concepts/run-card) ends with `RESULT  PARTIAL` for such a run, and counts the partly done apps separately: `apps  3 ok, 1 partial, 0 failed`.
+
+What makes an app partly done, and what does not:
+
+- **Sheets you left out on purpose do not count.** A sheet skipped by one of the `--exclude-sheet-…` options, or one that had no icon to remove, is not a failure. An app whose other sheets all succeeded was processed.
+- **An app in which nothing could be done has failed.** If every sheet that was attempted failed, the app counts as failed, not partly done.
+- **Some failures stop the whole app, and it counts as failed** however many sheets were finished before them: the connection to the Qlik Sense engine was lost, the thumbnails could not be uploaded, or no sheet could be matched to a thumbnail that was taken.
+
+The sheets that were done stay done: their new thumbnails are in place. Running the app again redoes every sheet in it, including the ones that worked, which does no harm.
+
+### A dry run
+
+[`--dry-run`](/guide/concepts/dry-run) is graded the same way, on its planning: `0` when every app could be planned, `2` when some could not, and `1` when none could.
+
+### Which apps failed?
+
+The exit code says how the run went as a whole. If a program needs to know _which_ apps failed, have the run write a [JSON report](/guide/advanced/json-run-report) instead of searching the log.
 
 ### Exit code 141: the output pipe closed {#exit-code-141}
 
@@ -78,6 +123,8 @@ A run whose output goes into a pipe that stops reading — `| head`, a pager you
 
 **It is deliberately not `0`.** Piping to `head` usually cuts a run short rather than letting it finish, and the exit code is meant to tell a scheduler whether the run did its job. Reporting success for work that was abandoned would be misleading.
 
+From BSI 6.0.0, a run that is working through apps does not break off where it is. It [stops cleanly first](/guide/advanced/crash-dumps#closed-log-stops-cleanly), the way Ctrl-C stops it, and then exits with `141`. With `--outputformat json`, only the log's pipe (standard error) does this: see [When the reader goes away](/guide/advanced/json-run-report#when-the-reader-goes-away).
+
 In practice this affects almost nobody:
 
 - **Running a command by hand** — you will never see it. The shell reports the exit code of the _last_ command in the pipeline, which is `head`, not Butler Sheet Icons.
@@ -86,15 +133,9 @@ In practice this affects almost nobody:
 
 No crash dump is written for this, and nothing is printed about it — see [Crash Dump Files](/guide/advanced/crash-dumps#a-closed-output-pipe-is-not-a-crash).
 
-### What counts as a failure
+### If you run it from automation
 
-- **An app that could not be processed.** Other apps in the same run are still attempted — one bad app does not stop the rest — but the run reports failure at the end.
-- **A connection that could not be established** to the Qlik Sense server or Qlik Sense Cloud tenant.
-- **A selection that matched no apps at all**, for example a `--collectionid` that exists but contains no apps, or a `--qliksensetag` that no app carries. Work was requested and none happened, so this is a failure rather than a silent no-op.
-- **A sheet that could not be updated, or whose icon could not be removed.** The remaining sheets in that app are still attempted; the app is reported as failed at the end.
-- **A Qlik Sense Cloud connection test that returns a response containing no user.**
-
-If you run Butler Sheet Icons from a scheduled task, CI pipeline or shell script, read [Exit codes and job status](/guide/advanced/ci-cd#exit-codes-and-job-status) before upgrading — a job that always reported success may start reporting failure.
+If you run Butler Sheet Icons from a scheduled task, CI pipeline or shell script, read [Exit codes and job status](/guide/advanced/ci-cd#exit-codes-and-job-status) before upgrading.
 
 For the log messages that accompany a non-zero exit code, see [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes) in Troubleshooting.
 

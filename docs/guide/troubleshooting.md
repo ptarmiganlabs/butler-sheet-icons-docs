@@ -78,7 +78,7 @@ Those lines were replaced or moved to `verbose` when the [run card](/guide/conce
 
 Two things to keep in mind while adjusting:
 
-- **Exit codes are unchanged** — 0 on success, 1 on any failure — and remain the reliable automation signal.
+- **The exit code remains the reliable automation signal** — 0 on success, 1 on failure, and from BSI 6.0.0, [2 when only part of the work was done](/reference/commands#what-exits-with-2).
 - The `RESULT` block closes every real run **that reaches app processing**. A run that aborts earlier (failed connection test, missing certificates, invalid option) exits 1 with error lines and no `RESULT` block, so do not key success/failure detection on the `RESULT` line alone.
 
 ## Run Failures and Exit Codes {#run-failures-and-exit-codes}
@@ -87,7 +87,7 @@ Two things to keep in mind while adjusting:
 Earlier versions always exited with `0`. If your automation never reported a failure before upgrading, that is why — see [Exit codes and job status](/guide/advanced/ci-cd#exit-codes-and-job-status).
 :::
 
-An exit code of `1` means the run failed, or finished with apps it could not process. Butler Sheet Icons logs a reason. Match the message you see below.
+An exit code of `1` means that nothing succeeded, and `2` that some of the work was done and some could not be (BSI 6.0.0 or later; earlier versions exit with `1` in both cases). See [Exit codes](/reference/commands#exit-codes) for the whole list. Butler Sheet Icons logs a reason. Match the message you see below.
 
 ### `Failed to process N of M app(s)`
 
@@ -104,6 +104,21 @@ Failed to process 1 of 3 app(s)
 
 A per-app line reading `Lost the engine session while processing app … at sheet N` is a different case: the connection to Qlik Sense dropped mid-app. See [The connection to Qlik Sense drops in the middle of a run](#engine-session-dropped-mid-run).
 
+### `Only partly processed N of M app(s)` {#only-partly-processed}
+
+::: warning Requires BSI 6.0.0 or later
+Earlier versions counted these apps as failed.
+:::
+
+In each of these apps, at least one sheet was done and at least one could not be. The sheets that were done stay done. Each app has its own line earlier in the log, ending in the reason:
+
+```
+warn: QSEOW PROCESS APP: App a1b2c3d4-... was only partly processed: Failed to create a thumbnail for 1 of 9 sheet(s) in app a1b2c3d4-...
+warn: Only partly processed 1 of 3 app(s)
+```
+
+**What to do:** the reason is one of the two messages further down, [`Failed to update N of M sheet(s)`](#failed-to-update-some-sheets) or [`Failed to create a thumbnail for N of M sheet(s)`](#failed-to-create-a-thumbnail-for-some-sheets). Fix the sheet it names, then run the app again: every sheet in it is done again, which does no harm.
+
 ### `No apps to process`
 
 The options you supplied matched no apps at all. This is reported as a failure, not a silent success: work was requested and none happened.
@@ -115,6 +130,39 @@ No apps to process. Check the --appid and --collectionid options.
 On Qlik Sense Enterprise on Windows the hint names `--appid` and `--qliksensetag` instead.
 
 **What to do:** check the selection options themselves. Common causes are a collection that exists but contains no apps, a tag that no app carries, or an app ID that has been deleted. On QS Cloud, `butler-sheet-icons qscloud list-collections` shows which collections exist.
+
+From BSI 6.0.0, a tag that does not exist at all does not end here. It stops the run earlier, with [a message that names the tag](#tag-does-not-exist).
+
+### `names a tag that does not exist in the Qlik Sense repository` {#tag-does-not-exist}
+
+::: warning Requires BSI 6.0.0 or later
+Earlier versions treated such a tag as one that matched nothing. The run carried on without it.
+:::
+
+On QSEoW, `--qliksensetag`, `--blur-sheet-tag` or `--exclude-sheet-tag` names a tag that is not in the QMC. The run stops before its first app, with exit code `1`:
+
+```
+error: --qliksensetag names a tag that does not exist in the Qlik Sense repository: "Montly". Without it the apps it should select would be left out of the run, so the run was not started.
+```
+
+**What to do:** compare the name with the tags listed on the next line of the log. The tag may be misspelled, or have been renamed in the QMC. If you can see the tag in the QMC, check that the account named by `--apiuserdir` and `--apiuserid` may read it. The details are in [The tag must exist](/reference/qseow#qliksensetag-must-exist) for `--qliksensetag`, and in [A blur tag must exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist) for the two sheet tag options.
+
+### `Collection '…' does not exist` {#collection-does-not-exist}
+
+On Qlik Sense Cloud, `--collectionid` names a collection that is not on the tenant. The run stops before it touches any app, with exit code `1`:
+
+```
+error: CLOUD CREATE THUMBNAILS 2: Collection '6547e7e0d0b3b0c1e4e0f1a2' does not exist on the Qlik Sense Cloud tenant. Check the --collectionid option.
+```
+
+`qscloud remove-sheet-icons` gives the same message, starting with `CLOUD REMOVE THUMBNAILS 3`. Before BSI 6.0.0 the message ended at `does not exist`, without naming the option.
+
+**What to do:**
+
+- **Check that it is the collection's id, not its name.** `Finance` is refused even when there is a collection with that name. `butler-sheet-icons qscloud list-collections` shows the id of each collection.
+- **Check where the value is set.** It can come from the command line, from `BSI_QSCLOUD_CST_COLLECTION_ID` (`create-sheet-thumbnails`) or `BSI_QSCLOUD_RSI_COLLECTIONID` (`remove-sheet-icons`), or from a `.env` file in the folder the run starts from.
+
+If the message shows nothing but spaces between the quotes, a script or a scheduler filled in the value from a variable that was empty. From BSI 6.0.0, such a value means that no collection is used.
 
 ### `may still be owned by` or `NOT RESTORED` in the summary {#app-owner-not-restored}
 
@@ -135,16 +183,18 @@ Also only with `--change-app-owner`. The app was given back to its owner, but ob
 
 **What to do:** in the QMC, under **App objects**, set the owner of each object the line names back to the login user. The log has each object's id. See [The login user's objects could not be given back](/guide/concepts/app-owner-change#not-returned).
 
-### `Failed to update N of M sheet(s) in app <id>`
+### `Failed to update N of M sheet(s) in app <id>` {#failed-to-update-some-sheets}
 
-One or more sheets in an app could not be updated, or their icons could not be removed. The app is reported as failed, and therefore so is the run.
+One or more sheets in an app could not be updated, or their icons could not be removed.
+
+From BSI 6.0.0, the app is reported as **partly done** if at least one of its other sheets was updated, and the run exits with `2`. If no sheet was, the app is reported as failed. Before 6.0.0 the app was always reported as failed, and the run exited with `1`.
 
 ```
 CLOUD UPDATE SHEETS: Failed to update sheet 1 ('Sales overview', ID abc-123) in app 97089caf: Sheet is read-only
 Failed to update 1 of 2 sheet(s) in app 97089caf
 ```
 
-Every other sheet is still attempted first, and the engine session is always released — only at the end is the app reported as failed.
+Every other sheet is still attempted first, and the engine session is always released.
 
 **Reading the counts:** the number is of sheets Butler Sheet Icons **tried** to update. Sheets deliberately left alone — because you excluded them, or because no thumbnail was generated for them — are counted in neither figure. So "1 of 2" means two sheets were attempted and one failed, regardless of how many sheets the app has in total.
 
@@ -154,7 +204,7 @@ The per-sheet line names the sheet by title and ID, which is what you need to fi
 
 ### `Failed to create a thumbnail for N of M sheet(s) in app <id>` {#failed-to-create-a-thumbnail-for-some-sheets}
 
-One or more sheets in an app could not be captured — most often because the sheet took longer to render than `--pagewait` allows. The app is reported as failed, and so is the run.
+One or more sheets in an app could not be captured — most often because the sheet took longer to render than `--pagewait` allows. As with sheets that could not be updated, the app is reported as partly done, and the run exits with `2`, if its other sheets got their thumbnails (BSI 6.0.0 or later). Otherwise the app is reported as failed.
 
 ```
 Failed to create a thumbnail for 1 of 9 sheet(s) in app a1b2c3d4-...
@@ -164,7 +214,7 @@ Failed to create a thumbnail for 1 of 9 sheet(s) in app a1b2c3d4-...
 On Qlik Sense Enterprise on Windows, one uncapturable sheet used to discard the whole app — no thumbnails were uploaded and nothing changed, even for the eight sheets that captured fine. From 5.0.0 the sheets that were captured are uploaded and applied; only the one that failed keeps the icon it already had. Qlik Sense Cloud has always uploaded and applied the sheets that were captured; on that point the two platforms now match.
 :::
 
-This changes what a **failed** QSEoW run leaves behind: it can now have applied new thumbnails to some sheets even though the run reports failure. The run report lists the sheets that were updated, so the account of what changed is accurate rather than reporting zero for work that was done. A sheet that failed is never left pointing at an image that was not created — if it had a thumbnail before, it still points at that one.
+This changes what such a QSEoW run leaves behind: it can now have applied new thumbnails to some sheets even though the run did not succeed. The run report lists the sheets that were updated, so the account of what changed is accurate rather than reporting zero for work that was done. A sheet that failed is never left pointing at an image that was not created — if it had a thumbnail before, it still points at that one.
 
 ::: tip An empty sheet no longer causes this — BSI 5.5.2 or later
 A sheet with no objects on it shows Qlik Sense's "get started" placeholder rather than a sheet, and used to fail like this with `--includesheetpart` `1`, `2` or `3`, the log line ending in ``Waiting for selector `#grid-wrap` failed``. From 5.5.2 such a sheet is skipped instead, with the reason `no objects on the sheet`, and the app succeeds. See [Sheets that are always skipped](/guide/concepts/sheet-exclusion#sheets-that-are-always-skipped).
@@ -372,7 +422,7 @@ An app is saved once, after all of its sheets have been dealt with. If the run f
 
 With [`--change-app-owner`](/guide/concepts/app-owner-change), the app's owner is changed and given back even when the app fails. A summary with no `NOT RESTORED` or `NOT RETURNED` line means every owner was put back. See [`NOT RESTORED` in the summary](#app-owner-not-restored) if there is one.
 
-One exception, from BSI 5.0.0: if the app was captured but **one of its sheets could not be**, the sheets that succeeded are saved even though the run reports failure — see [`Failed to create a thumbnail for N of M sheet(s)`](#failed-to-create-a-thumbnail-for-some-sheets). Re-running is still a clean retry: every sheet is captured again from scratch.
+One exception, from BSI 5.0.0: if the app was captured but **one of its sheets could not be**, the sheets that succeeded are saved even though the run does not report success — see [`Failed to create a thumbnail for N of M sheet(s)`](#failed-to-create-a-thumbnail-for-some-sheets). Re-running is still a clean retry: every sheet is captured again from scratch.
 
 ### A thumbnail shows a loading screen instead of the sheet {#thumbnail-shows-loading-screen}
 
@@ -406,6 +456,43 @@ Raise --pagewait (currently 1) and run again.
 The cost is run time, paid once per sheet: `--pagewait 15` over 40 sheets adds about seven minutes. Then run again — a rerun overwrites the affected thumbnails, and sheets that were captured correctly are simply recaptured. There is nothing to clean up.
 
 **Checking the result:** `overview-after.png` in the image directory shows the app overview as Qlik Sense draws it once the run has finished, so a sheet whose thumbnail is a loading screen is obvious there. See [App overview screenshots](/guide/concepts/app-overview-screenshots).
+
+### A chart shows an error message in the thumbnail but draws fine in Qlik Sense {#webgl-chart-shows-an-error}
+
+Some Qlik Sense charts draw with **WebGL**, the browser's interface to the graphics card. The Network.qs extension is one example. Butler Sheet Icons starts its browser with the graphics card turned off, and the browser then offers no WebGL.
+
+**Symptoms:**
+
+- The thumbnail shows the chart's own error message where the chart should be. Network.qs, for example, says that the browser does not offer WebGL 2.
+- The sheet looks right when a user opens it in Qlik Sense.
+- The run reports success. The sheet was opened and captured, so from Butler Sheet Icons' side nothing failed.
+- `--headless false` makes no difference. A visible browser window has the graphics card turned off too.
+
+**Solution:** add `--browser-gpu true` to the run, or set `BSI_BROWSER_GPU=true`. Both require BSI 5.5.0 or later:
+
+::: code-group
+
+```powershell [PowerShell]
+.\butler-sheet-icons.exe qseow create-sheet-thumbnails `
+  --host sense.example.com `
+  --appid <app-id> `
+  --browser-gpu true
+```
+
+```bash [Bash]
+./butler-sheet-icons qseow create-sheet-thumbnails \
+  --host sense.example.com \
+  --appid <app-id> \
+  --browser-gpu true
+```
+
+:::
+
+The same option exists on `qscloud create-sheet-thumbnails`. On a machine without a graphics card, the browser draws WebGL in software instead. That is slower, so if a chart is not finished in the thumbnail, raise `--pagewait`.
+
+In the Docker image, from BSI 5.5.0, these charts appear [without the option](/guide/advanced/docker#webgl-charts).
+
+To find out beforehand whether a machine can draw such charts, run [`browser check --browser-gpu true`](/reference/browser#check-webgl). See also [The graphics card is off by default](/guide/concepts/browser-management#the-graphics-card-is-off-by-default).
 
 ## Authentication Issues
 
@@ -446,7 +533,17 @@ CLOUD APP: not authenticated after opening the app with --skip-login. The login 
 
 Sign in again in the browser profile Butler Sheet Icons uses, or stop passing `--skip-login` and let BSI sign in itself.
 
-From 5.3.0, `--logonuserid` and `--logonpwd` are not needed alongside `--skip-login`, and `BSI_QSCLOUD_CST_SKIP_LOGIN=false` turns skip-login off rather than on — see [SSO Environments](/guide/configuration/qlik-sense-cloud#sso-environments). On Qlik Sense Enterprise on Windows, `--skip-login` means something related: the virtual proxy signs the browser in with Windows authentication. See [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login).
+From 5.3.0, `--logonuserid` and `--logonpwd` are not needed alongside `--skip-login`, and `BSI_QSCLOUD_CST_SKIP_LOGIN=false` turns skip-login off rather than on — see [SSO Environments](/guide/configuration/qlik-sense-cloud#sso-environments).
+
+From 6.0.0, they must not be given alongside it. If one is, the run stops before it connects to the tenant:
+
+```text
+error: CLOUD CREATE THUMBNAILS 2: CLOUD: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSCLOUD_CST_LOGON_PWD) is set as well. Remove it - from the command line, the environment and any .env file - or drop --skip-login.
+```
+
+See [Logon credentials are refused alongside `--skip-login`](/guide/configuration/qlik-sense-cloud#skip-login-refuses-logon-credentials) for where a leftover one can hide.
+
+On Qlik Sense Enterprise on Windows, `--skip-login` means something related: the virtual proxy signs the browser in with Windows authentication. See [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login).
 
 ### "Too many sessions active in parallel" {#too-many-sessions-active-in-parallel}
 
@@ -643,7 +740,7 @@ accept that, the browser has nothing else to offer, and it gives up.
 From BSI 5.3.0 the message says so itself, and names both ways out:
 
 ```text
-QSEOW APP: the browser could not sign in at https://sense.example.com/sense/app/ded8d27d-... (ERR_INVALID_AUTH_CREDENTIALS). The virtual proxy asked for Windows authentication instead of serving its login form. Qlik Sense decides this from the browser's User-Agent, and a browser on Windows matches the default pattern. Use --prefix with a virtual proxy whose Windows authentication pattern does not match (the convention is 'Form'), or, if the Windows account running Butler Sheet Icons can open the app in Qlik Sense, use --skip-login.
+QSEOW APP: the browser could not sign in at https://sense.example.com/sense/app/ded8d27d-... (ERR_INVALID_AUTH_CREDENTIALS). The virtual proxy asked for Windows authentication instead of serving its login form. Qlik Sense decides this from the browser's User-Agent, and a browser on Windows matches the default pattern. Use --prefix with a virtual proxy whose Windows authentication pattern does not match (the convention is 'Form'), or, if the Windows account running Butler Sheet Icons can open the app in Qlik Sense, use --skip-login or --login-method skip.
 ```
 
 **Solutions:**
@@ -759,7 +856,9 @@ for a missing login form that came with it. See
 [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login) for what the option needs.
 :::
 
-Each of these stops the run at the first app, before anything is captured or uploaded.
+Each of these stops the run at the first app at the latest, before anything is captured or uploaded.
+
+With [`--login-method skip`](/guide/configuration/qseow#login-method-session), which does the same as `--skip-login`, the messages name that option instead. In BSI 5.6.0 they said `--skip-login` either way.
 
 **The virtual proxy served its login page anyway:**
 
@@ -788,17 +887,17 @@ a signed-in one just because it has no login form.
 **Logon credentials alongside `--skip-login`:**
 
 ```text
-error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the environment as well as the command line - or drop --skip-login.
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the command line, the environment and any .env file - or drop --skip-login.
 ```
 
 Remove them from the command line **and** the environment — a shared `.env` file is the usual place a
-leftover password hides.
+leftover password hides. Unlike the others here, this one stops the run before it connects to anything.
 
 **No login form, and no `--skip-login`.** Up to and including 5.2.x this stopped with
 `No element found for selector: #username-input`. It now says which page the browser was on:
 
 ```text
-QSEOW APP: no login form on the page - the username field (#username-input) is not on https://sense.example.com/sense/app/ded8d27d-... (title "Sales dashboard"), so there is nothing to type the credentials into. If that page is the app itself, the browser is already signed in - a virtual proxy using Windows authentication does that - and --skip-login, without --logonuserdir, --logonuserid and --logonpwd, is how to run against it.
+QSEOW APP: no login form on the page - the username field (#username-input) is not on https://sense.example.com/sense/app/ded8d27d-... (title "Sales dashboard"), so there is nothing to type the credentials into. If that page is the app itself, the browser is already signed in - a virtual proxy using Windows authentication does that - and --skip-login or --login-method skip, without --logonuserdir, --logonuserid and --logonpwd, is how to run against it.
 ```
 
 If the title is your app's name, this is the situation `--skip-login` exists for. If the page was an HTTP
