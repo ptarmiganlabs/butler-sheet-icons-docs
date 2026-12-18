@@ -164,6 +164,26 @@ error: CLOUD CREATE THUMBNAILS 2: Collection '6547e7e0d0b3b0c1e4e0f1a2' does not
 
 If the message shows nothing but spaces between the quotes, a script or a scheduler filled in the value from a variable that was empty. From BSI 6.0.0, such a value means that no collection is used.
 
+### `Table data must not contain control characters` {#tab-in-a-table}
+
+::: tip Fixed in 6.0.1
+From 6.0.1 the table shows a space in place of a tab, and nothing stops.
+:::
+
+**Symptom:** on BSI 6.0.0 or earlier, `qscloud list-collections` lists nothing and exits with `1`:
+
+```
+error: LIST COLLECTIONS 3: Table data must not contain control characters.
+```
+
+[Interactive mode](/guide/interactive-mode) could stop with the same message, when it was about to show the summary of your answers.
+
+**What causes it:** the name or description of one of the collections on the tenant contains a tab, or in interactive mode, one of your answers does. Tabs are hard to see, and often come along when text is pasted from a spreadsheet or a document. One such collection was enough to hide all the others.
+
+**What to do:** upgrade. If you cannot, run `list-collections` with `--outputformat json`, which was never affected, or remove the tab from the collection's name or description in Qlik Cloud.
+
+Only what the table shows has changed in 6.0.1. The JSON output has the text exactly as it is in Qlik Cloud, and an interactive run uses your answer as you gave it.
+
 ### `may still be owned by` or `NOT RESTORED` in the summary {#app-owner-not-restored}
 
 Only with [`--change-app-owner`](/guide/concepts/app-owner-change) (QSEoW, BSI 5.4.0 or later). Butler Sheet Icons made the browser login user an app's owner and could not give the app back, even after three attempts. It stops the run there, so no further app has its owner changed:
