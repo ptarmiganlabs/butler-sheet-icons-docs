@@ -159,20 +159,39 @@ One exact Chrome build, decided by the browser automation library Butler Sheet I
 Every run says which build it resolved to:
 
 ```
-info: Browser version "recommended" resolved to chrome build 151.0.7922.71 (the build this version of Butler Sheet Icons is tested with)
+info: Browser version "recommended" resolved to chrome build 157.0.8103.50 (the build this version of Butler Sheet Icons is tested with)
 ```
 
-**BSI 5.0.0 resolves `recommended` to Chrome `151.0.7922.71`.** In 4.1.0 it was `151.0.7922.47`.
+| Butler Sheet Icons | `recommended` is Chrome |
+| --- | --- |
+| 5.5.1 or later | `157.0.8103.50` |
+| 5.0.0 to 5.5.0 | `151.0.7922.71` |
+| 4.1.0 | `151.0.7922.47` |
 
 The practical consequence is that the first run after upgrading downloads the new build, and the previous one stays in the cache until you remove it:
 
 ```bash
 butler-sheet-icons browser list-installed
-butler-sheet-icons browser uninstall --browser-version 151.0.7922.47
+butler-sheet-icons browser uninstall --browser-version 151.0.7922.71
 ```
 
+::: warning Servers without internet access: stage the new build before you upgrade
+Once the recommended build has changed, the one in the server's cache no longer matches. The first run warns about that, tries to download the new build, and fails:
+
+```
+warn: No cached chrome build matches --browser-version "recommended" (build 157.0.8103.50). Cached chrome builds that this machine can run: 151.0.7922.71. ...
+```
+
+Before you upgrade such a server, do one of these:
+
+- **Stage the new build.** Do this if you can. See [Upgrading Butler Sheet Icons](/guide/advanced/air-gapped#upgrading-butler-sheet-icons) on an air-gapped server.
+- **Keep the build you have**, by adding `--browser-version 151.0.7922.71` to the command. The new version has not been tested with that build, so use this only until the new one is in place.
+
+The Docker image is not affected. It uses the Chromium it ships with.
+:::
+
 ::: tip Read the build from the log, not from here
-This page states the build for the release named above. Your run tells you its own answer on the line quoted here, which is the one to trust — particularly if you are on a different version.
+This page states the builds for the releases named above. Your run tells you its own answer on the line quoted here, which is the one to trust — particularly if you are on a different version.
 :::
 
 Chrome's release **channels** are also accepted, and like `stable` they are resolved at run time: `beta`, `dev` and `canary`.

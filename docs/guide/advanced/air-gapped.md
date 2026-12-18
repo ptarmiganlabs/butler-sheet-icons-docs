@@ -121,7 +121,7 @@ C:\butler-sheet-icons\
     butler-sheet-icons.exe
     browser-cache\
         chrome\
-            win64-151.0.7922.71\
+            win64-157.0.8103.50\
 ```
 
 The build number is an example. Yours depends on your version of Butler Sheet Icons.
@@ -151,7 +151,7 @@ cd /opt/butler-sheet-icons
 A good report lists the staged build as usable, starts it, and ends with the same line as Route A:
 
 ```
-info:         chrome 151.0.7922.71     platform=win64     executable present   usable
+info:         chrome 157.0.8103.50     platform=win64     executable present   usable
 ...
 info: Result: OK - Butler Sheet Icons can take screenshots on this machine without internet access.
 ```
