@@ -170,7 +170,7 @@ A thumbnail is a picture of the sheet as that user sees it, so if an app uses **
 The log names the account Qlik Sense actually signed in, once per app:
 
 ```text
-info: Login skipped (--skip-login): the virtual proxy signed the browser in as ACME\svc-bsi
+info: Login skipped (--skip-login or --login-method skip): the virtual proxy signed the browser in as ACME\svc-bsi
 ```
 
 If Qlik Sense does not say, the line ends after `signed the browser in`, and the run carries on.
