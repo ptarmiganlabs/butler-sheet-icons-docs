@@ -219,7 +219,7 @@ When a run was stopped from outside, `interrupted` says how:
 | `interrupted` | What happened |
 | --- | --- |
 | `{ "signal": "SIGINT", "source": "signal" }` | Ctrl-C. `SIGTERM` is `docker stop` or `kubectl delete pod`, and `SIGHUP` a closed terminal |
-| `{ "signal": null, "source": "stdin" }` | A `stop` on standard input, with `--stop-on-stdin` |
+| `{ "signal": null, "source": "stdin" }` | A `stop` on standard input, with [`--stop-on-stdin`](/guide/concepts/interrupting-a-run#stop-on-stdin) |
 | `{ "signal": null, "source": "output" }` | The program reading the log closed it. See [When the reader goes away](#when-the-reader-goes-away) |
 
 See [Stopping a run part-way through](/guide/concepts/interrupting-a-run) for what a stopped run leaves behind.

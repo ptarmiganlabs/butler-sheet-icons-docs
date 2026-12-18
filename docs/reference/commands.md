@@ -68,7 +68,7 @@ Every command reports its outcome in the process exit code:
 | `1`       | Nothing succeeded: the command line was refused, the run stopped before its first app, or every app failed. Also a run that [stopped itself](#what-exits-with-1) to protect the apps that were left. |
 | `2`       | Partly done: some of the work was done and some could not be. See [What exits with 2](#what-exits-with-2). |
 | `130`     | The run was stopped with Ctrl-C (SIGINT). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
-| `143`     | The run was stopped with SIGTERM (`docker stop`, `kubectl delete pod`), or with a `stop` on standard input ([`--stop-on-stdin`](/reference/qseow)). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
+| `143`     | The run was stopped with SIGTERM (`docker stop`, `kubectl delete pod`), or with a `stop` on standard input ([`--stop-on-stdin`](/guide/concepts/interrupting-a-run#stop-on-stdin)). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
 | `129`     | The terminal was closed or the connection dropped (SIGHUP). See [Stopping a run](/guide/concepts/interrupting-a-run#exit-codes). |
 | `141`     | The program reading the command's output closed it. See [Exit code 141](#exit-code-141). |
 
