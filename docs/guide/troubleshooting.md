@@ -703,7 +703,7 @@ accept that, the browser has nothing else to offer, and it gives up.
 From BSI 5.3.0 the message says so itself, and names both ways out:
 
 ```text
-QSEOW APP: the browser could not sign in at https://sense.example.com/sense/app/ded8d27d-... (ERR_INVALID_AUTH_CREDENTIALS). The virtual proxy asked for Windows authentication instead of serving its login form. Qlik Sense decides this from the browser's User-Agent, and a browser on Windows matches the default pattern. Use --prefix with a virtual proxy whose Windows authentication pattern does not match (the convention is 'Form'), or, if the Windows account running Butler Sheet Icons can open the app in Qlik Sense, use --skip-login.
+QSEOW APP: the browser could not sign in at https://sense.example.com/sense/app/ded8d27d-... (ERR_INVALID_AUTH_CREDENTIALS). The virtual proxy asked for Windows authentication instead of serving its login form. Qlik Sense decides this from the browser's User-Agent, and a browser on Windows matches the default pattern. Use --prefix with a virtual proxy whose Windows authentication pattern does not match (the convention is 'Form'), or, if the Windows account running Butler Sheet Icons can open the app in Qlik Sense, use --skip-login or --login-method skip.
 ```
 
 **Solutions:**
@@ -819,7 +819,9 @@ for a missing login form that came with it. See
 [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login) for what the option needs.
 :::
 
-Each of these stops the run at the first app, before anything is captured or uploaded.
+Each of these stops the run at the first app at the latest, before anything is captured or uploaded.
+
+With [`--login-method skip`](/guide/configuration/qseow#login-method-session), which does the same as `--skip-login`, the messages name that option instead. In BSI 5.6.0 they said `--skip-login` either way.
 
 **The virtual proxy served its login page anyway:**
 
@@ -848,17 +850,17 @@ a signed-in one just because it has no login form.
 **Logon credentials alongside `--skip-login`:**
 
 ```text
-error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the environment as well as the command line - or drop --skip-login.
+error: QSEOW CREATE THUMBNAILS 2: QSEOW: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSEOW_CST_LOGON_PWD) is set as well. Remove it - from the command line, the environment and any .env file - or drop --skip-login.
 ```
 
 Remove them from the command line **and** the environment — a shared `.env` file is the usual place a
-leftover password hides.
+leftover password hides. Unlike the others here, this one stops the run before it connects to anything.
 
 **No login form, and no `--skip-login`.** Up to and including 5.2.x this stopped with
 `No element found for selector: #username-input`. It now says which page the browser was on:
 
 ```text
-QSEOW APP: no login form on the page - the username field (#username-input) is not on https://sense.example.com/sense/app/ded8d27d-... (title "Sales dashboard"), so there is nothing to type the credentials into. If that page is the app itself, the browser is already signed in - a virtual proxy using Windows authentication does that - and --skip-login, without --logonuserdir, --logonuserid and --logonpwd, is how to run against it.
+QSEOW APP: no login form on the page - the username field (#username-input) is not on https://sense.example.com/sense/app/ded8d27d-... (title "Sales dashboard"), so there is nothing to type the credentials into. If that page is the app itself, the browser is already signed in - a virtual proxy using Windows authentication does that - and --skip-login or --login-method skip, without --logonuserdir, --logonuserid and --logonpwd, is how to run against it.
 ```
 
 If the title is your app's name, this is the situation `--skip-login` exists for. If the page was an HTTP
