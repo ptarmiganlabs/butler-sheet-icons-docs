@@ -91,7 +91,12 @@ butler-sheet-icons qscloud create-sheet-thumbnails \
   ...
 ```
 
-`butler-sheet-icons qscloud list-collections` shows which collections exist. If neither option matches anything, the run reports `No apps to process` and exits 1 — see [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes).
+`butler-sheet-icons qscloud list-collections` shows which collections exist, with the id that `--collectionid` takes.
+
+- **A collection that is not on the tenant** stops the run before any app is touched, with exit code `1`, even when `--appid` is given as well. See [`Collection '…' does not exist`](/guide/troubleshooting#collection-does-not-exist).
+- **A `--collectionid` that is empty means no collection**, and the run goes on with the apps named by `--appid`. From BSI 6.0.0 the same goes for a value made only of spaces.
+
+If neither option matches anything, the run reports `No apps to process` and exits 1 — see [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes).
 
 ::: tip One sheet number per environment variable
 `BSI_QSCLOUD_CST_EXCLUDE_SHEET_NUMBER` and `BSI_QSCLOUD_CST_BLUR_SHEET_NUMBER` each hold a **single** sheet number. A value containing more than one number is rejected at startup:
