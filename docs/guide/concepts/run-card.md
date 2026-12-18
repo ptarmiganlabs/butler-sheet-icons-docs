@@ -86,8 +86,10 @@ RESULT  ok
 Points worth knowing:
 
 - **The match counts in the PLAN block include zeroes.** `tag "no-thumbnail" (0 sheets)`
-  printed before the first write is the cheapest possible "check your spelling" — a mistyped
-  tag used to produce a run byte-identical to one where the option was never passed. Match
+  printed before the first write tells you that no sheet in these apps carries the tag — the
+  same run used to look exactly like one where the option was never passed. (From BSI 6.0.0 a
+  tag that does not exist at all [stops the run](/guide/concepts/sheet-blurring#a-blur-tag-must-exist)
+  before this point.) Match
   counts are shown for tag rules on client-managed Qlik Sense; number, title and status
   rules are listed without counts because they are evaluated per sheet during the run. Qlik
   Sense Cloud has no sheet tags, so its plans show only number, title and status rules. See

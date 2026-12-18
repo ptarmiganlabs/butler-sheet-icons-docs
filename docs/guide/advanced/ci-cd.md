@@ -223,6 +223,12 @@ esac
 
 :::
 
+### A sheet tag that does not exist stops the run {#upgrading-sheet-tags}
+
+On QSEoW, a job that passes `--blur-sheet-tag` or `--exclude-sheet-tag` (`BSI_QSEOW_CST_BLUR_SHEET_TAG`, `BSI_QSEOW_CST_EXCLUDE_SHEET_TAG`) with a tag that does not exist, for example one renamed in the QMC since the job was set up, used to succeed. From 6.0.0 it fails with exit code `1`, before its first app.
+
+To find out before the next scheduled run, run the job's command once with `--dry-run` after upgrading. If it stops at the tag check, correct the tag name, create the tag, or remove the option. See [A blur tag must exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist).
+
 ### `browser uninstall-all` reads its log level from another variable {#upgrading-uninstall-all-log-level}
 
 The variable is now `BSI_BROWSER_UIA_LOG_LEVEL`. The old name, `BS_BROWSER_UIA_LOG_LEVEL`, lacked the `I` and is no longer read. Nothing fails if a job still sets it: the command logs at the default level instead.

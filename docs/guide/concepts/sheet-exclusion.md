@@ -32,6 +32,10 @@ There was no error and no warning; the run looked completely normal. A single `-
 **If you use two or more exclude tags, review those apps.** From 4.0.0 sheets carrying **any** of the tags are excluded, which is what the option always described — but icons already replaced are not restored automatically, because Butler Sheet Icons has no record of what they were. Re-run once the exclusions work, or set those sheet icons back by hand.
 :::
 
+::: warning The tag must exist — BSI 6.0.0 or later
+A misspelled exclude tag gives new thumbnails to the sheets you meant to leave alone. From 6.0.0, a tag that does not exist in the Qlik Sense repository stops the run before its first app, with exit code `1`, instead of matching nothing. It is the same check as for `--blur-sheet-tag`, with the same messages: see [A blur tag must exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist).
+:::
+
 ::: warning Punctuation in tag and content library names — BSI 4.0.0 or later
 Before 4.0.0, a name containing `&`, `'`, `#`, `?`, `/` or `%` was sent to Qlik Sense unprotected, and the lookup failed outright. This affected `--qliksensetag`, `--exclude-sheet-tag` and `--contentlibrary`.
 
