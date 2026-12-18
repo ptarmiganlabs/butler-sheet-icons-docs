@@ -5,6 +5,10 @@ Create blurred versions of sheet thumbnails to hide sensitive details while keep
 - Works with both Qlik Sense Cloud and Qlik Sense Enterprise on Windows (QSEoW).
 - Blurred images are generated for all sheets and saved to disk alongside regular thumbnails. If a sheet matches any blur filter, its blurred image is set as the sheet icon.
 
+::: warning The image directory holds unblurred images too
+Blurring hides a sheet in Qlik Sense, not on the computer that runs Butler Sheet Icons. The image directory keeps the regular thumbnail next to the blurred one. From BSI 6.0.1 it can also hold an unblurred [picture of a sheet that could not be captured](/guide/troubleshooting#picture-of-a-failed-sheet).
+:::
+
 ## When to use blurring
 
 Consider blurring when:

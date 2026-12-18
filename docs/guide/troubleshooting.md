@@ -230,6 +230,64 @@ On Qlik Sense Cloud that old image may no longer exist. Before capturing, Butler
 | The sheet is empty, broken, or errors in Sense itself | Open it in a browser as the same user BSI signs in as               |
 | The whole app is affected, not one sheet              | This is usually authentication or the engine session, not the sheet |
 
+From BSI 6.0.1, look at [the picture of the failed sheet](#picture-of-a-failed-sheet) first: it shows what the browser had on screen. If the log line quotes a message from Qlik Sense, see [`Qlik Sense showed an error message`](#sense-error-message).
+
+### `Qlik Sense showed an error message instead of the app` {#sense-error-message}
+
+::: warning Requires BSI 6.0.1 or later
+Earlier versions did not notice the message. They either waited out the page timeout for every sheet and logged ``Waiting for selector `#grid-wrap` failed``, or used a picture of the error as the sheet's thumbnail and reported success.
+:::
+
+Butler Sheet Icons signed in, but Qlik Sense would not open the app. It showed a dialog instead, and the log quotes it:
+
+```
+error: QSEOW: qseowProcessApp: Qlik Sense showed an error message instead of the app: "An error occurred: Access is denied."
+```
+
+The text is Qlik Sense's own, in the language Qlik Sense uses for that account. `overview-before.png` in the app's image directory shows the dialog.
+
+**What to do** depends on what Qlik Sense said:
+
+| Qlik Sense says | What to check |
+| --- | --- |
+| Access is denied | Open the app in a browser, signed in as the account the run uses. An unpublished app can normally be opened only by its owner. On client-managed Qlik Sense, [`--change-app-owner`](/guide/concepts/app-owner-change) can help with that. See also [App Access Issues](#app-access-issues). |
+| You have too many sessions active in parallel | See ["Too many sessions active in parallel"](#too-many-sessions-active-in-parallel). |
+| No available Qlik Sense engine was found | Check the app ID first: Qlik Sense says this about an app that does not exist, too. Then check that the Qlik Sense engine is running. |
+
+**What happens to the run:**
+
+- **Qlik Sense refuses the app.** The app fails before its first sheet is tried. Other apps in the run are still processed.
+- **Qlik Sense refuses one sheet.** The message then says `instead of the sheet`. That sheet fails and its icon is left alone, while the other sheets get their thumbnails.
+- **Qlik Sense refuses two sheets in a row with the same message.** The rest of the app's sheets are not tried, and the app counts as failed. Thumbnails created before that are still applied.
+
+A picture of the error is never uploaded. A run that meets one ends with [exit code](/reference/commands#exit-codes) `1` or `2`, where earlier versions could end with `0`. A scheduled job may therefore start to report a problem that was there before the upgrade.
+
+**If your sheets already have pictures of an error message as icons,** fix the cause and run the same command again. The icons are replaced.
+
+The dialog has been confirmed on Qlik Sense Enterprise on Windows, May 2026 and November 2026. The same check runs on Qlik Sense Cloud, but has not been confirmed against an error there.
+
+### `When sheet N failed, the browser was on …` {#picture-of-a-failed-sheet}
+
+::: warning Requires BSI 6.0.1 or later
+Earlier versions logged only the error.
+:::
+
+When a sheet cannot be captured, Butler Sheet Icons saves a picture of what the browser was showing, and logs the page's address and title:
+
+```
+warn: QSEOW APP: When sheet 3 failed, the browser was on https://sense.company.com/sense/app/a1b2c3d4-.../sheet/... (title "Qlik Analyze"). Saved a picture of it: ./img/qseow/a1b2c3d4-.../sheet-3-failed.png
+```
+
+**What to do:** open `sheet-<number>-failed.png` in the app's image directory. It helps most with a failure that does not come back when you run the command again.
+
+- The number is the sheet's position in the app, counting from 1.
+- The next run that tries the same sheet removes the old picture, so it always belongs to the latest attempt.
+- The address is logged without its query string, which can hold sign-in details.
+
+::: danger This picture is never blurred
+It shows the whole browser window, also for sheets that you [blur](/guide/concepts/sheet-blurring). It is saved only on the computer that runs Butler Sheet Icons, and is never uploaded to Qlik Sense. Take care if you archive or share the image directory.
+:::
+
 ### `Connection test to tenant ... returned a response with no user in it`
 
 The Qlik Sense Cloud connection test reached something, but the response did not describe a user.
@@ -547,14 +605,20 @@ On Qlik Sense Enterprise on Windows, `--skip-login` means something related: the
 
 ### "Too many sessions active in parallel" {#too-many-sessions-active-in-parallel}
 
-**Symptom:** on client-managed Qlik Sense, a run fails like this:
+**Symptom:** on client-managed Qlik Sense, a run fails. From BSI 6.0.1, [the log quotes Qlik Sense's own message](#sense-error-message):
+
+```
+error: QSEOW: qseowProcessApp: Qlik Sense showed an error message instead of the app: "An error occurred: You cannot access Qlik Sense because you have too many sessions active in parallel."
+```
+
+Earlier versions log this instead:
 
 ```
 error: QSEOW: qseowProcessApp: Waiting for selector `#grid-wrap` failed
        [caused by: Waiting failed: 90000ms exceeded]
 ```
 
-That message names a selector and says nothing about sessions, which sends most people looking at the browser or the sheet. Two facts identify it quickly:
+The older message names a selector and says nothing about sessions, which sends most people looking at the browser or the sheet. Two facts identify it quickly:
 
 - **The run's own screenshots show the real error.** Open `loginpage-1.png` or `overview-before.png` in the image directory. When this is the cause, the page shows a Qlik Sense dialog reading _"You cannot access Qlik Sense because you have too many sessions active in parallel."_
 - **The APIs stay healthy.** The repository API and the hub keep answering normally while the web client is unusable, so "Qlik Sense is up" does not rule this out. Only the browser-driven part of a run is affected — a [dry run](/guide/concepts/dry-run), which opens no browser, still works.
@@ -1075,7 +1139,9 @@ The accepted values are listed in the [`--sense-version` row of the QSEoW refere
    --exclude-sheet-status published public
    ```
 
-4. **App owned by someone else** (QSEoW): [`--change-app-owner`](/guide/concepts/app-owner-change) makes the browser login user each app's owner while it is processed, then gives the app back. Read its [side effects](/guide/concepts/app-owner-change#side-effects) first.
+4. **The log quotes `Access is denied` from Qlik Sense**: see [`Qlik Sense showed an error message`](#sense-error-message).
+
+5. **App owned by someone else** (QSEoW): [`--change-app-owner`](/guide/concepts/app-owner-change) makes the browser login user each app's owner while it is processed, then gives the app back. Read its [side effects](/guide/concepts/app-owner-change#side-effects) first.
 
 ### QS Cloud Access Denied Example
 
