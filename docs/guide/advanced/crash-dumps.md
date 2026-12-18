@@ -257,13 +257,28 @@ write EPIPE
 
 Nothing had gone wrong. `head` stops reading once it has the twelve lines you asked for, and the next line Butler Sheet Icons tried to print had nowhere to go. That is what `write EPIPE` means: *the thing reading my output has gone away*. The same happened with a pager you quit before the end, with `grep -m1`, and with any other command that stops reading early.
 
-A closed output pipe is now treated as an ordinary end to the run. **No crash dump is written, and nothing is printed about it** — the stream any message would go to is the one that just died. The command above leaves your working directory exactly as it found it, and the output itself is unchanged: you still get the same twelve lines.
+A closed output pipe is now treated as an ordinary end to the command. **No crash dump is written, and nothing is printed about it** — the stream any message would go to is the one that just died. The command above leaves your working directory exactly as it found it, and the output itself is unchanged: you still get the same twelve lines.
 
 This applies whether the reader is a command such as `head`, a pager you quit early, or **another program that started Butler Sheet Icons and captured its output** — a wrapper script, a job runner, or a scheduling tool. If you have seen occasional unexplained crash reports from a run driven by another tool, with `write ENOTCONN` or `write ECONNRESET` as the error message, that is what they were.
 
 The reason they were only occasional is invisible from the outside: output captured by another program travels over a slightly different kind of connection than output piped to `head`, and which of the two messages a dead connection reports depends on whether anything was still buffered when the reader went away. On a busy machine the reader reacts later and more has piled up behind it, so these were most likely exactly where they were hardest to reproduce.
 
 The run ends with exit code **141** rather than `0`; see [Exit code 141](/reference/commands#exit-code-141) for why, and who it affects.
+
+### During a run, the run stops cleanly first {#closed-log-stops-cleanly}
+
+::: warning Requires BSI 6.0.0 or later
+Earlier versions exit at the next line they write, in the middle of an app. The browser can then be left behind, and with `--change-app-owner`, an app can keep its temporary owner.
+:::
+
+If the pipe closes while Butler Sheet Icons is working through apps, it stops the run the way [Ctrl-C](/guide/concepts/interrupting-a-run) does: it closes the browser, puts back any app owner it changed with [`--change-app-owner`](/guide/concepts/app-owner-change), and ends a session it started with [`--login-method session`](/guide/configuration/qseow#login-method-session). Any other sign-in is not signed out, as after Ctrl-C: Qlik Sense ends that session when it times out. Then it exits with `141`.
+
+This is what happens when a program that starts Butler Sheet Icons and reads its log crashes or is killed.
+
+- **It can take a few seconds.** In a shell pipeline such as `... | head`, the prompt comes back when the stop is done. Pressing Ctrl-C in the meantime exits at once and skips the rest of the clean-up, as a second Ctrl-C always does.
+- **A run that was already being stopped**, by Ctrl-C or `docker stop` for example, keeps that stop's exit code.
+- **With `--outputformat json`**, the log is on standard error, so that is the pipe that stops the run, and the report is still written to standard output. See [When the reader goes away](/guide/advanced/json-run-report#when-the-reader-goes-away).
+- **A command that is not working through apps**, such as `browser list-available | head -3`, still exits at once.
 
 ### Real failures are unaffected
 

@@ -218,7 +218,7 @@ If your program crashes or is killed, its end of the pipe closes, and the run st
 `143`, as if your program had written `stop`.
 
 You do not need `--stop-on-stdin` for that if your program reads the run's log through a pipe. From
-BSI 6.0.0, a run whose log is closed [stops in the same clean way](/guide/advanced/crash-dumps#a-closed-output-pipe-is-not-a-crash),
+BSI 6.0.0, a run whose log is closed [stops in the same clean way](/guide/advanced/crash-dumps#closed-log-stops-cleanly),
 and exits with `141`.
 
 A program that holds both pipes closes both when it goes away, and the exit code can then be either
