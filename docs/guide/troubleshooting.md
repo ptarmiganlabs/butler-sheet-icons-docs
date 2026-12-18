@@ -147,6 +147,23 @@ error: --qliksensetag names a tag that does not exist in the Qlik Sense reposito
 
 **What to do:** compare the name with the tags listed on the next line of the log. The tag may be misspelled, or have been renamed in the QMC. If you can see the tag in the QMC, check that the account named by `--apiuserdir` and `--apiuserid` may read it. The details are in [The tag must exist](/reference/qseow#qliksensetag-must-exist) for `--qliksensetag`, and in [A blur tag must exist](/guide/concepts/sheet-blurring#a-blur-tag-must-exist) for the two sheet tag options.
 
+### `Collection '…' does not exist` {#collection-does-not-exist}
+
+On Qlik Sense Cloud, `--collectionid` names a collection that is not on the tenant. The run stops before it touches any app, with exit code `1`:
+
+```
+error: CLOUD CREATE THUMBNAILS 2: Collection '6547e7e0d0b3b0c1e4e0f1a2' does not exist on the Qlik Sense Cloud tenant. Check the --collectionid option.
+```
+
+`qscloud remove-sheet-icons` gives the same message, starting with `CLOUD REMOVE THUMBNAILS 3`. Before BSI 6.0.0 the message ended at `does not exist`, without naming the option.
+
+**What to do:**
+
+- **Check that it is the collection's id, not its name.** `Finance` is refused even when there is a collection with that name. `butler-sheet-icons qscloud list-collections` shows the id of each collection.
+- **Check where the value is set.** It can come from the command line, from `BSI_QSCLOUD_CST_COLLECTION_ID` (`create-sheet-thumbnails`) or `BSI_QSCLOUD_RSI_COLLECTIONID` (`remove-sheet-icons`), or from a `.env` file in the folder the run starts from.
+
+If the message shows nothing but spaces between the quotes, a script or a scheduler filled in the value from a variable that was empty. From BSI 6.0.0, such a value means that no collection is used.
+
 ### `may still be owned by` or `NOT RESTORED` in the summary {#app-owner-not-restored}
 
 Only with [`--change-app-owner`](/guide/concepts/app-owner-change) (QSEoW, BSI 5.4.0 or later). Butler Sheet Icons made the browser login user an app's owner and could not give the app back, even after three attempts. It stops the run there, so no further app has its owner changed:
