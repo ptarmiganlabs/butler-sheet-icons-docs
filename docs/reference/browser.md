@@ -73,6 +73,7 @@ it runs every check Butler Sheet Icons has, including all of the ones on this pa
 | `--browser-version <version>`      | `BSI_BROWSER_C_BROWSER_VERSION` | Browser build to check for. Either a keyword - "recommended" for the build Butler Sheet Icons is tested with, "stable" for the newest stable release, or a release channel such as "beta" - or an exact version: a milestone ("151"), a build prefix ("151.0.7922") or a full build id ("151.0.7922.77"). Use "butler-sheet-icons browser list-available" to see what is available. | `recommended` | -                  |
 | `--browser-cache-dir <directory>`  | `BSI_BROWSER_CACHE_DIR`         | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise.                                                                                                                              | -             | -                  |
 | `--browser-executable-path <path>` | `BSI_BROWSER_EXECUTABLE_PATH`   | Full path to a browser executable to use, for example a Microsoft Edge or Google Chrome already installed on this machine. Butler Sheet Icons then neither downloads nor manages a browser. Takes precedence over PUPPETEER_EXECUTABLE_PATH. If the file does not exist the run stops rather than downloading a browser instead.                                                    | -             | -                  |
+| `--browser-gpu [true\|false]`      | `BSI_BROWSER_GPU`               | Let the browser use the GPU, so charts drawn with WebGL (for example the Network.qs extension) appear in thumbnails instead of an error message. Where there is no GPU, as on most servers and in containers, WebGL is drawn in software instead. Off by default, because GPU drivers on servers and in containers can make the browser unstable.                                   | `false`       | -                  |
 | `--headless <true\|false>`         | `BSI_BROWSER_C_HEADLESS`        | Headless (=not visible) browser (true, false)                                                                                                                                                                                                                                                                                                                                       | `true`        | -                  |
 | `--skip-launch [true\|false]`      | `BSI_BROWSER_C_SKIP_LAUNCH`     | Find a browser but do not start it. Faster, and useful where starting a browser is not allowed - but it leaves the most valuable part of the check undone.                                                                                                                                                                                                                          | `false`       | -                  |
 | `-h, --help`                       | -                               | display help for command                                                                                                                                                                                                                                                                                                                                                            | -             | `-h`               |
@@ -623,13 +624,28 @@ butler-sheet-icons browser uninstall-all [options]
 
 <!-- generated:cli-options browser uninstall-all -->
 
-| Option                            | Environment Variable       | Description                                                                                                                                                                                                                                            | Default | Example            |
-| --------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------ |
-| `--log-level, --loglevel <level>` | `BS_BROWSER_UIA_LOG_LEVEL` | Log level (choices: error, warn, info, verbose, debug, silly)                                                                                                                                                                                          | `info`  | `--loglevel error` |
-| `--browser-cache-dir <directory>` | `BSI_BROWSER_CACHE_DIR`    | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise. | -       | -                  |
-| `-h, --help`                      | -                          | display help for command                                                                                                                                                                                                                               | -       | `-h`               |
+| Option                            | Environment Variable        | Description                                                                                                                                                                                                                                            | Default | Example            |
+| --------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------ |
+| `--log-level, --loglevel <level>` | `BSI_BROWSER_UIA_LOG_LEVEL` | Log level (choices: error, warn, info, verbose, debug, silly)                                                                                                                                                                                          | `info`  | `--loglevel error` |
+| `--browser-cache-dir <directory>` | `BSI_BROWSER_CACHE_DIR`     | Directory where Butler Sheet Icons keeps downloaded browsers. Defaults to a "browser-cache" folder next to the Butler Sheet Icons executable for standalone builds, and to the .cache/puppeteer folder in the current user's home directory otherwise. | -       | -                  |
+| `-h, --help`                      | -                           | display help for command                                                                                                                                                                                                                               | -       | `-h`               |
 
 <!-- /generated:cli-options -->
+
+#### The log level variable was renamed in 6.0.0 {#uninstall-all-log-level-variable}
+
+::: warning Changed in BSI 6.0.0
+The environment variable that sets this command's log level is now `BSI_BROWSER_UIA_LOG_LEVEL`. Before 6.0.0 it was `BS_BROWSER_UIA_LOG_LEVEL`, with the `I` missing: a typo in Butler Sheet Icons, not a convention. The old name is no longer read.
+:::
+
+| Before 6.0.0               | From 6.0.0                  |
+| -------------------------- | --------------------------- |
+| `BS_BROWSER_UIA_LOG_LEVEL` | `BSI_BROWSER_UIA_LOG_LEVEL` |
+
+- **If you set the old name**, rename it. Nothing fails if you don't, and Butler Sheet Icons does not warn about it: the command just logs at the default level, `info`.
+- **If you already set the new name**, it had no effect before 6.0.0, and now it does. Its value must be one of the six log levels in the table above. Any other value stops the command before it removes anything, with exit code `1`, unless you also give `--loglevel` on the command line.
+
+`--loglevel` is unchanged, and still takes precedence over the variable. The other commands' variables already started with `BSI_`.
 
 **Example (macOS):**
 

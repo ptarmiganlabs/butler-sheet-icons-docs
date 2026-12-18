@@ -223,6 +223,18 @@ esac
 
 :::
 
+### `browser uninstall-all` reads its log level from another variable {#upgrading-uninstall-all-log-level}
+
+The variable is now `BSI_BROWSER_UIA_LOG_LEVEL`. The old name, `BS_BROWSER_UIA_LOG_LEVEL`, lacked the `I` and is no longer read. Nothing fails if a job still sets it: the command logs at the default level instead.
+
+Search for `BS_BROWSER_UIA_LOG_LEVEL` wherever a variable can be set, and rename what you find:
+
+- the scheduler's job definition, or the script that starts the command;
+- the environment of the shell or the Docker container;
+- a `.env` file in the folder the command runs from.
+
+Do not run `browser uninstall-all` just to test the variable: it removes every browser in the cache. See [The log level variable was renamed in 6.0.0](/reference/browser#uninstall-all-log-level-variable).
+
 ## What stays the same when you upgrade {#what-stays-the-same-when-you-upgrade}
 
 A scheduled task, a pipeline or a container definition that runs Butler Sheet Icons depends on how it is called. From BSI 6.0.0 on, the version number tells you when that can change.
