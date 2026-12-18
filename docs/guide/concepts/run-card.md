@@ -104,14 +104,18 @@ Points worth knowing:
   is stuck opening that app or capturing its first sheet). Every sheet line names the option
   responsible for a non-default decision.
 - **The RESULT block is new.** There was previously no success summary at all.
-  `RESULT  FAILED` with `1 ok, 1 failed` also appears when some apps failed — the per-app
-  error lines above it carry the details. A selection that matched nothing ends with
+  When some apps failed, or an app was only partly done, it reads `RESULT  PARTIAL`, for
+  example with `3 ok, 1 partial, 1 failed` — the per-app lines above it carry the details.
+  (Before BSI 6.0.0 such a run read `RESULT  FAILED`.) `RESULT  FAILED` means that nothing
+  succeeded, or that the run stopped itself. A selection that matched nothing ends with
   `RESULT  FAILED` and `apps  0 selected - nothing was done`, and the run exits 1 as
   before. **Scope of the guarantee:** the PLAN and RESULT blocks render once app processing
   is reached. A run that aborts before that point — a failed connection test, missing
   certificates, a missing content library, an invalid option — exits 1 with the header and
-  the error lines but **no RESULT block**, so a wrapper script should treat exit code 1 as
-  the failure signal and the RESULT line as a summary, not as the only marker.
+  the error lines but **no RESULT block**, so a wrapper script should go by the
+  [exit code](/reference/commands#exit-codes) and treat the RESULT line as a summary, not as
+  the only marker. A script that needs the details can have the run write a
+  [JSON report](/guide/advanced/json-run-report) instead of reading the card.
 - **The `browser` line shows the version as requested** (for example `recommended` or a
   pinned build id). The build actually used is still logged at launch, since resolving it
   may involve the download cache or the network. See
@@ -221,6 +225,7 @@ Anyone parsing Butler Sheet Icons log output should note:
 | `Number of sheets: N` / `Using blurred thumbnail for sheet N: ...` / `Using regular thumbnail for sheet N: ...` / `Skipping update of sheet N: ...` (update step, both platforms) | `updated N of M sheet(s) with new thumbnails` (per-sheet choices at verbose; the sheet lines above already say `blurred`) |
 | `Removing icon for sheet N: Name '...', ID ..., description '...'` (qscloud remove-sheet-icons, per sheet at info) | `sheet  1/9  cleared  '...'` or `sheet  2/9  no icon  '...'  (no icon currently set)` (long form at verbose) |
 | nothing (remove-sheet-icons media cleanup was silent at info) | `deleted N thumbnail media file(s) from the app media library` per app |
-| nothing | `RESULT ok` / `RESULT FAILED` block closing every real run **that reaches app processing** (pre-loop aborts exit 1 with error lines and no RESULT — key wrappers on the exit code) |
+| nothing | `RESULT ok` / `RESULT PARTIAL` (BSI 6.0.0 or later) / `RESULT FAILED` block closing every real run **that reaches app processing** (pre-loop aborts exit 1 with error lines and no RESULT — key wrappers on the exit code) |
 
-Exit codes are unchanged: 0 on success, 1 when anything failed or the selection was empty.
+The run card did not change the exit codes. BSI 6.0.0 did: a run that was only partly done now
+exits with `2` instead of `1`. See [Exit codes](/reference/commands#exit-codes).

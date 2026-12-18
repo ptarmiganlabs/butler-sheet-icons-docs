@@ -152,7 +152,9 @@ This change can turn a scheduled job that always reported success into one that 
 
 Until BSI 4.0.0, Butler Sheet Icons always exited with `0`. A run in which every app failed finished with the same exit code as a run in which everything worked — the only way to tell them apart was to read the log. A pipeline step that checked the exit code was, in effect, checking nothing.
 
-BSI now exits `1` when the run failed or completed with apps it could not process. See [Exit codes](/reference/commands#exit-codes) for exactly what counts as a failure.
+BSI now exits with something other than `0` whenever it did not do everything it was asked to do. From BSI 6.0.0 the code also says how much was done: `1` means nothing succeeded, and `2` means some of the work was done and some could not be. See [Exit codes](/reference/commands#exit-codes) for exactly what counts as what.
+
+If a program needs to know _which_ apps failed, have the run write a [JSON report](/guide/advanced/json-run-report) instead of searching the log.
 
 ### Before you upgrade
 
@@ -176,13 +178,50 @@ echo "exit code: $?"
 
 :::
 
-**If it returns `1`, that is a real problem that was already happening** — it was simply invisible before. Read the log for the messages listed in [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes) and fix the underlying cause.
+**If it returns `1` or `2`, that is a real problem that was already happening** — it was simply invisible before. Read the log for the messages listed in [Run failures and exit codes](/guide/troubleshooting#run-failures-and-exit-codes) and fix the underlying cause.
 
 If you need the job to keep running while you investigate, most schedulers let you ignore a step's exit code. Treat that as temporary: the exit code is telling you that sheet icons are not being updated the way you asked.
 
 ### Retrying a failed run
 
 An app is saved once, after all its sheets have been dealt with. If that save fails, nothing about the app changes and its sheets keep the icons they had, so re-running is a clean retry rather than a resume. See [How it works](/guide/concepts/how-it-works#what-happens-at-each-step).
+
+## Upgrading to 6.0.0 {#upgrading-to-6-0-0}
+
+BSI 6.0.0 changes some things that a scheduled job can depend on. Go through this section before you upgrade a server that runs BSI unattended.
+
+### A partly failed run exits with `2` {#upgrading-exit-code-2}
+
+::: danger Action may be required
+A run in which **some** apps failed used to exit with `1`. From 6.0.0 it exits with `2`. So does a run in which an app was only partly done, even if it is the only app: a run over one app in which 11 of 12 sheets got their thumbnail used to exit with `1`, and now exits with `2`.
+:::
+
+**If your job treats every exit code other than `0` as a failure, there is nothing to do.** That is how most schedulers and CI systems behave by default, and `2` is not `0`.
+
+**If a script checks for `1` specifically, update it.** For example, a script that retries a run when the exit code is `1` no longer retries a partly failed run. Decide what `2` should mean for you. Usually it is "some apps need attention, but the run was worth doing":
+
+::: code-group
+
+```powershell [PowerShell]
+.\butler-sheet-icons.exe qseow create-sheet-thumbnails --host $env:BSI_HOST --qliksensetag "Nightly thumbnails"
+switch ($LASTEXITCODE) {
+    0 { Write-Host "All apps updated" }
+    2 { Write-Host "Some apps could not be updated - check the log" }
+    default { Write-Host "Run failed (exit code $LASTEXITCODE)"; exit $LASTEXITCODE }
+}
+```
+
+```bash [Bash]
+./butler-sheet-icons qseow create-sheet-thumbnails --host "$BSI_HOST" --qliksensetag "Nightly thumbnails"
+code=$?
+case $code in
+    0) echo "All apps updated" ;;
+    2) echo "Some apps could not be updated - check the log" ;;
+    *) echo "Run failed (exit code $code)"; exit $code ;;
+esac
+```
+
+:::
 
 ## Troubleshooting in CI
 
@@ -193,7 +232,8 @@ An app is saved once, after all its sheets have been dealt with. If that save fa
 
 ## Related
 
-- [Exit codes](/reference/commands#exit-codes): what `0` and `1` mean, and what counts as a failure
+- [Exit codes](/reference/commands#exit-codes): what each exit code means, and what counts as a failure
+- [JSON Run Report](/guide/advanced/json-run-report): which apps were updated, for a program to read
 - [Environment variables](/guide/concepts/environment-variables): naming scheme and examples
 - [Docker usage](/guide/advanced/docker): tips and troubleshooting for running BSI in containers
 - [Sheet exclusion](/guide/concepts/sheet-exclusion) and [Sheet blurring](/guide/concepts/sheet-blurring): control visibility vs. privacy in pipelines

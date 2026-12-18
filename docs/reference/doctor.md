@@ -369,9 +369,11 @@ above discards. Capture both when investigating:
 butler-sheet-icons doctor check --outputformat json > report.json 2> report.log
 ```
 
-This applies to `--outputformat json` only. Every other Butler Sheet Icons command, including
-`doctor check` without the flag, writes its whole log to standard output as it always has, so
-existing scripts that capture output with `> bsi.log` are unaffected.
+This applies to `--outputformat json` only. Without it, `doctor check` writes its whole log to
+standard output, as every other Butler Sheet Icons command does, so existing scripts that capture
+output with `> bsi.log` are unaffected. From BSI 6.0.0 the thumbnail and icon-removal commands have
+the option too, and write a different document: see
+[JSON Run Report](/guide/advanced/json-run-report).
 
 ## Checks that need the network {#doctor-allow-network}
 
