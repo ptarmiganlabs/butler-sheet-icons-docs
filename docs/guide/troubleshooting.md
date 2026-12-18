@@ -496,7 +496,17 @@ CLOUD APP: not authenticated after opening the app with --skip-login. The login 
 
 Sign in again in the browser profile Butler Sheet Icons uses, or stop passing `--skip-login` and let BSI sign in itself.
 
-From 5.3.0, `--logonuserid` and `--logonpwd` are not needed alongside `--skip-login`, and `BSI_QSCLOUD_CST_SKIP_LOGIN=false` turns skip-login off rather than on — see [SSO Environments](/guide/configuration/qlik-sense-cloud#sso-environments). On Qlik Sense Enterprise on Windows, `--skip-login` means something related: the virtual proxy signs the browser in with Windows authentication. See [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login).
+From 5.3.0, `--logonuserid` and `--logonpwd` are not needed alongside `--skip-login`, and `BSI_QSCLOUD_CST_SKIP_LOGIN=false` turns skip-login off rather than on — see [SSO Environments](/guide/configuration/qlik-sense-cloud#sso-environments).
+
+From 6.0.0, they must not be given alongside it. If one is, the run stops before it connects to the tenant:
+
+```text
+error: CLOUD CREATE THUMBNAILS 2: CLOUD: --skip-login is set, so nothing is typed into a login page, but --logonpwd (BSI_QSCLOUD_CST_LOGON_PWD) is set as well. Remove it - from the command line, the environment and any .env file - or drop --skip-login.
+```
+
+See [Logon credentials are refused alongside `--skip-login`](/guide/configuration/qlik-sense-cloud#skip-login-refuses-logon-credentials) for where a leftover one can hide.
+
+On Qlik Sense Enterprise on Windows, `--skip-login` means something related: the virtual proxy signs the browser in with Windows authentication. See [Windows Authentication: `--skip-login`](/guide/configuration/qseow#skip-login).
 
 ### "Too many sessions active in parallel" {#too-many-sessions-active-in-parallel}
 

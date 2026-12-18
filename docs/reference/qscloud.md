@@ -20,7 +20,7 @@ Thumbnails are overwritten in place, with no undo. Add `--dry-run` to see exactl
 
 ### Options
 
-Four options have no default and must be supplied: `--tenanturl`, `--apikey`, `--logonuserid` and `--logonpwd`. With [`--skip-login`](/guide/configuration/qlik-sense-cloud), the last two are left out. Everything else has a working default.
+Four options have no default and must be supplied: `--tenanturl`, `--apikey`, `--logonuserid` and `--logonpwd`. With [`--skip-login`](/guide/configuration/qlik-sense-cloud#sso-environments), the last two are left out. From BSI 6.0.0 they [must be](/guide/configuration/qlik-sense-cloud#skip-login-refuses-logon-credentials). Everything else has a working default.
 
 `--outputformat json` has the run write a [JSON report](/guide/advanced/json-run-report) for a program to read, instead of only a log for people.
 
