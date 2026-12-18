@@ -53,7 +53,7 @@ On a single-app run that is not noticeable. On a run sweeping fifty apps by tag 
 The option defaults to `true` and can also be set from the environment, as `BSI_QSEOW_CST_CAPTURE_OVERVIEW_AFTER` and `BSI_QSCLOUD_CST_CAPTURE_OVERVIEW_AFTER`. With it off, the run signs in once, writes `overview-before.png` and no `overview-after.png`. The [interactive wizard](/guide/interactive-mode) asks about it under **Advanced**; a guided run that accepts the defaults gets the capture.
 
 ::: warning The image directory also holds login screenshots
-The same directory contains `loginpage-1.png`, `loginpage-2.png` and, when the after-capture runs, `loginpage-after-1.png` and `loginpage-after-2.png` — screenshots of the Qlik Sense login page **with the password field filled in**. Copy out the two overview files by name. Never publish or attach the image directory wholesale.
+The same directory contains `loginpage-1.png`, `loginpage-2.png` and, when the after-capture runs, `loginpage-after-1.png` and `loginpage-after-2.png` — screenshots of the Qlik Sense login page **with the password field filled in**. From BSI 6.0.1 it can also hold [`sheet-<number>-failed.png`](/guide/troubleshooting#picture-of-a-failed-sheet), an unblurred picture of a sheet that could not be captured. Copy out the two overview files by name. Never publish or attach the image directory wholesale.
 :::
 
 ## What the pair does not do
