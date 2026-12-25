@@ -240,7 +240,7 @@ This changes what such a QSEoW run leaves behind: it can now have applied new th
 A sheet with no objects on it shows Qlik Sense's "get started" placeholder rather than a sheet, and used to fail like this with `--includesheetpart` `1`, `2` or `3`, the log line ending in ``Waiting for selector `#grid-wrap` failed``. From 5.5.2 such a sheet is skipped instead, with the reason `no objects on the sheet`, and the app succeeds. See [Sheets that are always skipped](/guide/concepts/sheet-exclusion#sheets-that-are-always-skipped).
 :::
 
-On Qlik Sense Cloud that old image may no longer exist. Before capturing, Butler Sheet Icons deletes the images in the app's `thumbnails` media folder, which is where its earlier runs put them. A sheet that fails to capture keeps pointing at its old thumbnail, so if that thumbnail came from an earlier run, the image behind it is gone until a later run captures the sheet. This is tracked as [issue #1217](https://github.com/ptarmiganlabs/butler-sheet-icons/issues/1217).
+On Qlik Sense Cloud this requires BSI 6.1.0 or later. Earlier versions deleted the images of earlier runs before they captured new ones, so a sheet that could not be captured was left with a broken thumbnail until a later run captured it. See [How thumbnails are replaced](/guide/configuration/qlik-sense-cloud#how-thumbnails-are-replaced).
 
 **What to do:** find the sheet named in the per-sheet log line and work through the usual causes in order:
 
@@ -270,7 +270,7 @@ The text is Qlik Sense's own, in the language Qlik Sense uses for that account. 
 
 | Qlik Sense says | What to check |
 | --- | --- |
-| Access is denied | Open the app in a browser, signed in as the account the run uses. An unpublished app can normally be opened only by its owner. On client-managed Qlik Sense, [`--change-app-owner`](/guide/concepts/app-owner-change) can help with that. See also [App Access Issues](#app-access-issues). |
+| Access is denied | Open the app in a browser, signed in as the account the run uses. An unpublished app can normally be opened only by its owner. On client-managed Qlik Sense, [`--change-app-owner`](/guide/concepts/app-owner-change) can help with that. An app that uses section access opens only for accounts [in its section access table](/guide/concepts/section-access#two-accounts). See also [App Access Issues](#app-access-issues). |
 | You have too many sessions active in parallel | See ["Too many sessions active in parallel"](#too-many-sessions-active-in-parallel). |
 | No available Qlik Sense engine was found | Check the app ID first: Qlik Sense says this about an app that does not exist, too. Then check that the Qlik Sense engine is running. |
 
@@ -353,7 +353,7 @@ From 5.1.0 a pasted URL is accepted, but only its host is used. A value carrying
 error: option '--host <host>' argument 'https://sense.example.com/form/hub' is invalid. Enter the host on its own, for example "sense.example.com" - a path is not part of it. A virtual proxy prefix, if there is one, goes in --prefix.
 ```
 
-Each of those parts has its own option — the ports are `--engineport`, `--qrsport` and `--port`; a virtual proxy prefix is `--prefix`; the logon and API users carry the credentials. A blank value most often comes from an empty `BSI_QSEOW_CST_HOST=` line in a `.env` file; the [interactive wizard](/guide/interactive-mode#before-anything-runs) can now repair such a value in place.
+Each of those parts has its own option — the ports are `--engineport`, `--qrsport` and `--port`; a virtual proxy prefix is `--prefix`; the logon and API users carry the credentials. An address with a user name and a password in it is not repeated in the message from BSI 6.1.0. Earlier versions printed it in full; see [If an earlier version printed a password](/reference/log-redaction#earlier-version-printed-a-password). A blank value most often comes from an empty `BSI_QSEOW_CST_HOST=` line in a `.env` file; the [interactive wizard](/guide/interactive-mode#before-anything-runs) can now repair such a value in place.
 :::
 
 ### `Failed to upload N of M thumbnail image(s)`
@@ -378,8 +378,8 @@ In earlier versions the run carried on after a failed upload and repointed **eve
 
 **What to do:**
 
-1. **Your sheets are safe.** Nothing in the app was changed, so its existing icons are intact. There is no cleanup to do.
-2. **Read the lines immediately above**, prefixed `CLOUD UPLOAD 1` or `QSEOW UPLOAD 1`. Those name the underlying reason — that is where the actual cause is. Common ones are an image larger than the tenant or server accepts, a content library that does not exist or that the account cannot write to, and network interruptions.
+1. **Your sheets are safe.** The sheets were not changed, so their existing icons are intact. There is no cleanup to do. On Qlik Sense Cloud this requires BSI 6.1.0 or later: earlier versions had already deleted the old images at this point, so the sheets have broken icons until a run succeeds.
+2. **Read the lines immediately above**, prefixed `CLOUD UPLOAD 1` or `QSEOW UPLOAD 1`. Those name the underlying reason — that is where the actual cause is. Common ones are an image larger than the tenant or server accepts, a content library that does not exist or that the account cannot write to, and network interruptions. On Qlik Sense Cloud, versions before 6.1.0 could also run into [the limit on uploads per minute](/guide/configuration/qlik-sense-cloud#a-pause-in-the-log) in an app with many sheets.
 3. **Fix the cause and re-run.** The command is safe to run again.
 
 Every image is attempted before the run stops, so one failure does not hide the others — the count tells you how widespread the problem is.
@@ -1678,6 +1678,8 @@ is corrected or removed.
 
 ::: warning Requires BSI 5.0.0 or later
 These messages were added in 5.0.0. In earlier versions the same situations produced no message at all: the browser was accepted, the log said which browser was being used, and the run failed later with an error that named none of this.
+
+The two messages about a browser that is there but may not be run were added in 6.1.0. Before that, such a browser was accepted, and the run failed when it was started.
 :::
 
 **Symptoms:**
@@ -1688,9 +1690,9 @@ These messages were added in 5.0.0. In earlier versions the same situations prod
 
 **Cause:**
 
-A cached browser has to pass four checks before BSI will use it — the right browser, built for this operating system, with the browser program actually present, and matching the build that `--browser-version` resolved to. See [Cached browser](/guide/concepts/browser-detection-and-environment-variables#cached-browser).
+A cached browser has to pass four checks before BSI will use it — the right browser, built for this operating system, with a browser program that is present and can be started, and matching the build that `--browser-version` resolved to. See [Cached browser](/guide/concepts/browser-detection-and-environment-variables#cached-browser).
 
-When no cached browser passes, BSI reports the check that stopped it. The three messages below are the ones you will see.
+When no cached browser passes, BSI reports the check that stopped it. The messages below are the ones you will see.
 
 #### The cache came from a different operating system
 
@@ -1748,6 +1750,74 @@ butler-sheet-icons browser list-installed
 
 That command prints the installation folder for each cached build. Note that it lists a build whether or not the browser program inside it survived the copy, so seeing the build listed is **not** by itself proof that the copy is complete — open the folder and confirm the browser program is there.
 
+#### The browser lost its execute permission {#browser-lost-execute-permission}
+
+```
+Found 1 cached chrome build(s) for this machine whose browser executable is not marked as
+executable, so it cannot be started: 157.0.8103.50. This happens when a browser cache is
+copied with a tool that drops file permissions - PowerShell's Compress-Archive and several
+zip tools do. Copy the cache again with tar, which keeps permissions, or restore them in
+place with: chmod -R a+x "/opt/bsi/browser-cache". Browser cache directory:
+/opt/bsi/browser-cache
+```
+
+This happens on Linux and macOS, with BSI 6.1.0 or later. The browser program is there, but the file has lost its _execute_ permission on the way, and without it the operating system refuses to start the program.
+
+**Solution:** restore the permission, with the command that the message prints:
+
+```bash
+chmod -R a+x "/opt/bsi/browser-cache"
+```
+
+Then run [`browser check`](/reference/browser#check) to see that the browser starts. If you copy the cache again later, pack it with `tar`, which keeps permissions.
+
+`browser install` does not download a new browser over one that is already in the cache. It stops with the same explanation:
+
+```
+The cached chrome 157.0.8103.50 at /opt/bsi/browser-cache/chrome/linux-157.0.8103.50 cannot
+be started: its browser executable is not marked as executable.
+```
+
+#### This account is not allowed to run the browser {#account-may-not-run-browser}
+
+```
+Found 1 cached chrome build(s) for this machine whose browser executable this account is not
+allowed to run: 157.0.8103.50. Check who owns the file and who may run it, and whether its
+disk is mounted with the noexec option, which stops every program on it. Browser cache
+directory: /opt/bsi/browser-cache
+```
+
+This happens on Linux and macOS, with BSI 6.1.0 or later. The browser program has an execute permission, and the operating system still does not let this account run it. There are two reasons for that:
+
+- **The permission is for somebody else.** The browser was installed by an administrator, for example, and BSI runs as a service account.
+- **The disk is mounted with the `noexec` option.** No program on such a disk can be started, whatever the permissions of its file say.
+
+**Solution:** look at the owner and the permissions of the browser program first. [`browser check`](/reference/browser#check) prints the command, with the full path filled in:
+
+```bash
+ls -l "/opt/bsi/browser-cache/chrome/linux-157.0.8103.50/chrome-linux64/chrome"
+```
+
+If the account that runs BSI may not run the file, give it permission to read and run the files in the browser cache. If it may, look at the disk. On Linux, this shows its options:
+
+```bash
+findmnt --target "/opt/bsi/browser-cache/chrome/linux-157.0.8103.50/chrome-linux64/chrome"
+```
+
+If `noexec` is among them, keep the browser cache on another disk, and point BSI at it with `--browser-cache-dir` or `BSI_BROWSER_CACHE_DIR`.
+
+#### Another browser build in the cache works
+
+An upgrade can leave two builds in the cache: the old one, which works, and the new one, which was copied in without its permission. After either of the two messages above, BSI then names the build it needs, and the one you could use until the copy is repaired:
+
+```
+This run needs --browser-version "recommended" (build 157.0.8103.50). Other cached chrome
+builds that this machine can run: 156.0.8078.47. Set --browser-version to one of those build
+ids to use it instead.
+```
+
+It does not use the other build unless you tell it to.
+
 #### The requested browser version is not the one you have
 
 ```
@@ -1782,9 +1852,9 @@ The alternative is to stage the exact build it asked for.
 
 #### Finding out before the run fails
 
-[`browser check`](/reference/browser#check) reports every one of the three situations
-above without contacting Qlik Sense, naming the directory, the builds in it, and this
-machine's platform. It is the quickest way to confirm a staged browser is usable.
+[`browser check`](/reference/browser#check) reports every one of the situations above without
+contacting Qlik Sense, naming the directory, the builds in it, and this machine's platform. It is
+the quickest way to confirm a staged browser is usable.
 
 ### Platform-Specific Browser Issues
 
@@ -2275,7 +2345,7 @@ Check the size of a file in the image directory. On macOS, `sips -g pixelWidth -
 
    The run continues and the thumbnail is still uploaded, only its shape is off. Try another `--includesheetpart` value: `4`, the whole page, gets taller and shorter with the window on both platforms.
 
-**Still stretched after a new run?** The browser you view the hub in may be showing the old images. Butler Sheet Icons uploads each thumbnail under the same file name every time, so reload the hub page without the cache (Ctrl+F5, or Cmd+Shift+R on macOS).
+**Still stretched after a new run?** The browser you view the hub in may be showing the old images. On Qlik Sense Enterprise on Windows, Butler Sheet Icons uploads each thumbnail under the same file name every time. Versions before 6.1.0 did so on Qlik Sense Cloud too. Reload the hub page without the cache (Ctrl+F5, or Cmd+Shift+R on macOS).
 
 ### Screenshot Quality Issues
 

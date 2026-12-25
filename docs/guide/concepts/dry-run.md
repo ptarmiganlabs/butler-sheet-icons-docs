@@ -32,7 +32,10 @@ which fails silently** (see [Sheet exclusion](/guide/concepts/sheet-exclusion) a
 
 - A misspelled `--exclude-sheet-title` or `--blur-sheet-title` behaves exactly as if the option
   was never given. For the blur rule that means publishing readable thumbnails you believed
-  were blurred. (So did a misspelled sheet tag before BSI 6.0.0. Now
+  were blurred. From BSI 6.1.0 the run
+  [names a title or number that matches no sheet](/guide/concepts/sheet-blurring#no-matching-sheet),
+  but by the end of a real run the thumbnails are already in place. (A misspelled sheet tag was
+  just as silent before BSI 6.0.0. Now
   [a tag that does not exist stops the run](/guide/concepts/sheet-blurring#a-blur-tag-must-exist),
   dry or not.)
 - `--appid` and the tag/collection selectors are additive: a tag that matches more apps than
@@ -132,7 +135,9 @@ Things to check before running for real:
 
 - **The `Would do` column.** If you passed a blur option and no row says `blurred`, the rule
   matched nothing — check the spelling of the title, or whether any sheet in the app carries
-  the tag. This situation is exactly what the dry run exists to catch.
+  the tag. This situation is exactly what the dry run exists to catch. From BSI 6.1.0, a title
+  or number that matches no sheet in any of the apps is also named below the summary, on a line
+  that starts with `NO MATCH`.
 - **The `apps` line in the `PLAN` block.** If the tag or collection matched more apps than
   you expected, the real run would update more apps than you expected. `selected twice`
   counts apps that were both named and matched — they are processed once.

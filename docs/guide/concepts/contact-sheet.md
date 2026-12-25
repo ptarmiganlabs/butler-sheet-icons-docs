@@ -120,7 +120,7 @@ it describes your console, not one invocation, so it is not a per-command flag.
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `board` | Force the contact sheet, even where detection would not pick it (for example, when recording a run, or on a terminal that is detected incorrectly)                                       |
 | `plain` | Force the plain run card                                                                                                                                                                 |
-| `off`   | Suppress the framed plan and verdict blocks entirely. Per-app and per-sheet progress lines still print, so the run is not silent                                                         |
+| `off`   | Suppress the framed plan and verdict blocks entirely. Per-app and per-sheet progress lines still print, so the run is not silent. So do the warnings about a [sheet number or title that matches no sheet](/guide/concepts/sheet-blurring#no-matching-sheet) (BSI 6.1.0 or later) |
 | `live`  | Permission for the [live view](/guide/concepts/live-view), not a force — it is one of that view's conditions, and can never point a repainting display at a stream that cannot render it |
 
 Values are case-insensitive. An unrecognised value logs a warning and falls back to

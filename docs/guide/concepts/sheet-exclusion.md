@@ -7,6 +7,7 @@ Exclude sheets when creating thumbnails to keep special-purpose sheets unchanged
 - Special sheets (e.g., Intro, Help, Definitions) shouldn’t get miniatures of their layout.
 - Your organization may require a fixed icon for the first sheet across all apps.
 - In QS Cloud, published apps allow updating only private sheets. Excluding public/published sheets avoids access errors during updates of published apps.
+- In an app that uses section access, a thumbnail can show data that not everybody may see. See [Section Access](/guide/concepts/section-access).
 
 ## Exclusion options
 
@@ -147,7 +148,11 @@ A real run counts them as excluded, and the run still succeeds:
 
 If an option you passed also excludes the sheet, such as `--exclude-sheet-number`, the run names that option instead.
 
-A skipped sheet is not captured and its thumbnail setting is not changed, exactly as for a sheet excluded by an option. On Qlik Sense Enterprise on Windows it keeps the thumbnail it had. On Qlik Sense Cloud, Butler Sheet Icons deletes the images its earlier runs put in the app's `thumbnails` media folder before capturing, so if the skipped sheet's thumbnail came from an earlier run, the image behind it is gone. This is tracked as [issue #1217](https://github.com/ptarmiganlabs/butler-sheet-icons/issues/1217). Once objects are added to an empty sheet, the next run captures it like any other.
+A skipped sheet is not captured and keeps the thumbnail it had, exactly as a sheet excluded by an option does. Once objects are added to an empty sheet, the next run captures it like any other.
+
+::: warning Qlik Sense Cloud: changed in BSI 6.1.0
+Before 6.1.0, a run on Qlik Sense Cloud deleted the images of earlier runs first. A sheet that was skipped or excluded was then left with a broken thumbnail, even if the run succeeded. See [Repairing broken thumbnails](/guide/configuration/qlik-sense-cloud#repairing-broken-thumbnails).
+:::
 
 ## Examples
 
@@ -236,6 +241,7 @@ butler-sheet-icons qscloud create-sheet-thumbnails `
 - Hidden sheets, and sheets with no objects on them, are never updated by BSI (both QS Cloud and QSEoW). See [Sheets that are always skipped](#sheets-that-are-always-skipped).
 - If you get “Access denied” in QS Cloud on a published app, add `--exclude-sheet-status public published` to skip non-updatable sheets.
 - Combine multiple exclude filters; they’re additive.
+- A sheet number or title that matches no sheet is named in the log and at the end of the run (BSI 6.1.0 or later). It is most often a spelling mistake. See [A number or title that matches no sheet](/guide/concepts/sheet-blurring#no-matching-sheet).
 - For privacy without fully excluding, consider blurring instead (see below).
 
 ## Related

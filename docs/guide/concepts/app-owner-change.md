@@ -237,6 +237,9 @@ When the login user owned objects in that app, the `NOT RESTORED` line says so t
 the log covers them: giving the app back by hand moves them to the app's owner, just as it does
 for Butler Sheet Icons.
 
+With `--outputformat json`, the report
+[names such apps too](/guide/advanced/json-run-report#app-owners) (BSI 6.1.0 or later).
+
 ### The login user's objects could not be given back {#not-returned}
 
 The app itself is already back with its owner, so the summary lists the objects instead:
@@ -251,6 +254,8 @@ RESULT  FAILED
 ```
 
 The log, as always, has the full list with each object's id, and how to give them back in the QMC.
+So does the [JSON report](/guide/advanced/json-run-report#app-owners), without the instructions
+(BSI 6.1.0 or later).
 
 ### If Butler Sheet Icons is killed {#if-killed}
 
@@ -262,7 +267,8 @@ run ended abruptly:
 1. Look for `Changing the owner of app` lines in the log. Each one names the app and its original
    owner — and, when the login user owned objects in the app, lists them with their ids.
 2. For a second Ctrl-C or the shutdown time limit, the summary is still printed and lists the app
-   under `NOT RESTORED`, or under `NOT RETURNED` if it was stopped while giving objects back.
+   under `NOT RESTORED`, or under `NOT RETURNED` if it was stopped while giving objects back. The
+   [JSON report](/guide/advanced/json-run-report#app-owners) lists it too (BSI 6.1.0 or later).
 3. Give each such app back to its owner by hand: in the QMC, under **Apps**, edit the app and set
    **Owner**.
 4. Giving an app back moves the login user's own objects in it to the app's owner as well. So then

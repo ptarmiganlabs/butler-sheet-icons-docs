@@ -91,7 +91,10 @@ Points worth knowing:
   tag that does not exist at all [stops the run](/guide/concepts/sheet-blurring#a-blur-tag-must-exist)
   before this point.) Match
   counts are shown for tag rules on client-managed Qlik Sense; number, title and status
-  rules are listed without counts because they are evaluated per sheet during the run. Qlik
+  rules are listed without counts because they are evaluated per sheet during the run. From
+  BSI 6.1.0, a number or title that matched no sheet in any app is
+  [named on a `NO MATCH` line](/guide/concepts/sheet-blurring#no-matching-sheet) in the RESULT
+  block. Qlik
   Sense Cloud has no sheet tags, so its plans show only number, title and status rules. See
   [Sheet exclusion](/guide/concepts/sheet-exclusion) and
   [Sheet blurring](/guide/concepts/sheet-blurring) for the rules themselves.
@@ -163,7 +166,10 @@ for the full behaviour of the switch.
   are printed even at `--log-level warn` or `error`.
 - On a **real run**, the whole run card — header, PLAN, progress and RESULT — logs at
   `info`. A real run of the four thumbnail commands at `--log-level warn` stays quiet —
-  choosing a quiet level is respected. (The other commands — `browser`, `doctor`,
+  choosing a quiet level is respected. There is one exception, from BSI 6.1.0: the `NO MATCH`
+  lines about a
+  [sheet number or title that matches no sheet](/guide/concepts/sheet-blurring#no-matching-sheet)
+  are warnings, so they are printed at `warn` too. (The other commands — `browser`, `doctor`,
   `qscloud list-collections` — print their header regardless of level, as the old
   `App version:` line always did.)
 - At `--log-level verbose` and below, the detailed per-sheet lines (sheet id, engine sheet
@@ -218,7 +224,7 @@ Anyone parsing Butler Sheet Icons log output should note:
 | --- | --- |
 | `App version: <version>` (printed by every command) | The framed header: `BUTLER SHEET ICONS <version> -- <job>` |
 | `--------------------------------------------------` + `About to process app <id>` | `app 1/3  <id>` (dry runs: `plan app 1/3  <id>`) |
-| `App name: "..."` / `App is published: ...` / `Number of sheets in app: N` at info | One line: `"App name" -- N sheet(s), published` (individual lines still at verbose) |
+| `App name: "..."` / `App is published: ...` / `Number of sheets in app: N` at info | One line: `"App name" -- N sheet(s), published` (individual lines still at verbose). From BSI 6.1.0 the line ends with `, uses section access` for an app that [does](/guide/concepts/section-access), and with `, section access not known` when Qlik Sense does not say |
 | `Processing sheet 1: '...', sheet id '...', engine sheet id '...', ...` (~230 columns) | `sheet  1/11  captured  '...'` (long form at verbose) |
 | `Excluded sheet: 1: '...'` | `sheet  1/11  excluded  '...'  (--exclude-sheet-...)` |
 | `Done processing app <id>` at info | At verbose; the RESULT block closes the run instead |
@@ -226,7 +232,7 @@ Anyone parsing Butler Sheet Icons log output should note:
 | `Uploading images in folder: ...` / `Uploading file: <name>` (Cloud, per file at info) | `uploaded thumbnails for N sheet(s) to the app's media library` (per-file lines at verbose) |
 | `Number of sheets: N` / `Using blurred thumbnail for sheet N: ...` / `Using regular thumbnail for sheet N: ...` / `Skipping update of sheet N: ...` (update step, both platforms) | `updated N of M sheet(s) with new thumbnails` (per-sheet choices at verbose; the sheet lines above already say `blurred`) |
 | `Removing icon for sheet N: Name '...', ID ..., description '...'` (qscloud remove-sheet-icons, per sheet at info) | `sheet  1/9  cleared  '...'` or `sheet  2/9  no icon  '...'  (no icon currently set)` (long form at verbose) |
-| nothing (remove-sheet-icons media cleanup was silent at info) | `deleted N thumbnail media file(s) from the app media library` per app |
+| nothing (remove-sheet-icons media cleanup was silent at info) | `deleted N thumbnail media file(s) from the app media library` per app. If the icon of a sheet could not be removed (BSI 6.1.0 or later): `kept the thumbnail media files in the app media library, as N sheet(s) may still use them` |
 | nothing | `RESULT ok` / `RESULT PARTIAL` (BSI 6.0.0 or later) / `RESULT FAILED` block closing every real run **that reaches app processing** (pre-loop aborts exit 1 with error lines and no RESULT — key wrappers on the exit code) |
 
 The run card did not change the exit codes. BSI 6.0.0 did: a run that was only partly done now
