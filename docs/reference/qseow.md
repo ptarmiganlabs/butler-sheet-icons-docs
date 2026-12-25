@@ -210,7 +210,7 @@ Test on a single app before pointing this at a tag that matches many, and add `-
 
 The command connects to your Qlik Sense server, finds the apps you name, and clears the sheet icon on every sheet in each of them. The sheets themselves are untouched; only the icon is removed.
 
-The image files a previous thumbnail run uploaded to the content library are **not** deleted. Their names are predictable, so the next `create-sheet-thumbnails` run overwrites them.
+The image files a previous thumbnail run uploaded to the content library are **not** deleted. Their names are predictable, so the next `create-sheet-thumbnails` run overwrites them. If you blur sheets, see also [Pictures that a run does not reach](/guide/concepts/sheet-blurring#not-reached).
 
 Before anything is written, the run prints a plan: the server, the identity it connects as, how many apps matched your selection, how many of those are published, and a line stating what is about to happen. That published count is worth reading — the icons are cleared in memory and then the app is saved, and it is the save that a published app refuses.
 

@@ -281,7 +281,7 @@ Every sheet has a thumbnail throughout a run, also if the run fails or is stoppe
 3. It uploads the new images, next to the ones the sheets are using.
 4. It points the sheets at the new images and saves the app.
 
-The image a sheet was using until then stays in the app, and the next run deletes it.
+The image a sheet was using until then stays in the app, and the next run deletes it. There is one exception: if the sheet is [blurred](/guide/concepts/sheet-blurring) now and was using a readable image, that image is deleted at the end of the same run.
 
 A run that fails or is stopped in steps 1 to 3 leaves every sheet with the thumbnail it had. If that happens in step 4, some sheets can have their new thumbnail while the others still have the old one. In both cases, run the command again. There is nothing to clean up first.
 
@@ -293,13 +293,13 @@ Qlik Sense Cloud does not let a new image replace one that has the same name. If
 
 The files in the image directory on your computer keep their usual names.
 
-If you have used one of these images somewhere else in the app, for example in an image object, it still shows a picture of the same sheet. The picture can be one run older than the sheet's own thumbnail.
+If you have used one of these images somewhere else in the app, for example in an image object, it still shows a picture of the same sheet. The picture can be one run older than the sheet's own thumbnail. If the sheet is blurred now but was not before, the readable image is deleted, and the place where you used it is left without a picture.
 
 Because the previous images stay until the next run, the media library holds more thumbnail images than there are sheets. The number does not grow from run to run.
 
 ### A pause in the log {#a-pause-in-the-log}
 
-Qlik Sense Cloud limits how many uploads and deletions it accepts: 100 per minute and user, as of December 2026. An app with more than about 25 sheets can reach that limit. Butler Sheet Icons then waits for as long as Qlik Sense Cloud asks it to, and goes on:
+Qlik Sense Cloud limits how many uploads and deletions it accepts: 100 per minute and user, as of December 2026. An app with more than about 50 sheets can reach that limit, or about 30 in the first run after upgrading from an earlier version, which has more old images to delete. Butler Sheet Icons then waits for as long as Qlik Sense Cloud asks it to, and goes on:
 
 ```
 info: Qlik Sense Cloud limits how many requests it takes per minute. Waiting 13 seconds before going on.
@@ -307,9 +307,11 @@ info: Qlik Sense Cloud limits how many requests it takes per minute. Waiting 13 
 
 You do not need to do anything. Versions before 6.1.0 did not wait, so the thumbnails of a large app could fail to upload.
 
-### Warnings about old images
+### Warnings about old images {#warnings-about-old-images}
 
-If Butler Sheet Icons cannot delete old images, it logs one of these warnings and goes on. The sheets still get their new thumbnails, and the exit code is not affected.
+If Butler Sheet Icons cannot delete old images, it logs a warning and goes on. The sheets still get their new thumbnails, and the exit code is not affected.
+
+Two of the warnings are about images that do no harm:
 
 ```
 warn: CLOUD APP: Could not delete 2 of 14 old thumbnail images in app <app id>. They do no harm there, and the next run tries again. Request failed with status code 403
@@ -321,11 +323,21 @@ warn: CLOUD APP: Could not see which thumbnail images the sheets in app <app id>
 
 One such warning needs no action. If you see it in every run, old images collect in the app. The reason is at the end of the line. For status code 403, check that the owner of the API key may edit the app.
 
+The third warning needs your attention, because it is about sheets that you [blur](/guide/concepts/sheet-blurring):
+
+```
+warn: CLOUD APP: App <app id> still has old thumbnail images on which blurred sheets can be read: thumbnail-3.png. Run again, or delete them from the app's media library in Qlik Cloud. <reason>
+```
+
+The blurred sheets have their new thumbnails, but a readable image from an earlier run could not be deleted. The next run tries again. If the warning comes back, look at the reason at the end of the line, as above.
+
 ### Private copies of a sheet
 
 Butler Sheet Icons sees only the sheets that the owner of the API key can see. If somebody else has made a private copy of a sheet, the copy uses the same thumbnail image as the original. It still has a thumbnail after each run, but that thumbnail can be one run older than the original's.
 
 The exception is a run that fails or is stopped in the short time between steps 2 and 3. Such a copy can then be without a thumbnail until the next run.
+
+If you blur a sheet that was not blurred before, a private copy of it that somebody else has made loses its thumbnail. Otherwise the copy would keep a readable picture of the sheet in the app.
 
 ### When icons are removed {#when-icons-are-removed}
 

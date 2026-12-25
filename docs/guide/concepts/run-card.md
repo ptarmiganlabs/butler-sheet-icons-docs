@@ -69,7 +69,7 @@ app 1/3  c840670c-7178-4a5e-8c5d-2d3e5b0f9a12
   sheet  3/11  blurred   'Board pack'  (--blur-sheet-tag)
   sheet  4/11  captured  'Revenue by region'
   ...
-  uploaded 20 image file(s) to content library "Butler sheet thumbnails"
+  uploaded 11 image file(s) to content library "Butler sheet thumbnails"
   updated 10 of 11 sheet(s) with new thumbnails
 
   ...two more apps...
@@ -228,7 +228,7 @@ Anyone parsing Butler Sheet Icons log output should note:
 | `Processing sheet 1: '...', sheet id '...', engine sheet id '...', ...` (~230 columns) | `sheet  1/11  captured  '...'` (long form at verbose) |
 | `Excluded sheet: 1: '...'` | `sheet  1/11  excluded  '...'  (--exclude-sheet-...)` |
 | `Done processing app <id>` at info | At verbose; the RESULT block closes the run instead |
-| `Uploading images to Qlik Sense content library: ...` / `Uploading images in folder: ...` (client-managed) | `uploaded N image file(s) to content library "..."` (details at verbose) |
+| `Uploading images to Qlik Sense content library: ...` / `Uploading images in folder: ...` (client-managed) | `uploaded N image file(s) to content library "..."` (details at verbose). From BSI 6.1.0, N is one for each captured sheet, and two or three for a [blurred](/guide/concepts/sheet-blurring#what-is-uploaded) one |
 | `Uploading images in folder: ...` / `Uploading file: <name>` (Cloud, per file at info) | `uploaded thumbnails for N sheet(s) to the app's media library` (per-file lines at verbose) |
 | `Number of sheets: N` / `Using blurred thumbnail for sheet N: ...` / `Using regular thumbnail for sheet N: ...` / `Skipping update of sheet N: ...` (update step, both platforms) | `updated N of M sheet(s) with new thumbnails` (per-sheet choices at verbose; the sheet lines above already say `blurred`) |
 | `Removing icon for sheet N: Name '...', ID ..., description '...'` (qscloud remove-sheet-icons, per sheet at info) | `sheet  1/9  cleared  '...'` or `sheet  2/9  no icon  '...'  (no icon currently set)` (long form at verbose) |
