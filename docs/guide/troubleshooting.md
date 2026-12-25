@@ -270,7 +270,7 @@ The text is Qlik Sense's own, in the language Qlik Sense uses for that account. 
 
 | Qlik Sense says | What to check |
 | --- | --- |
-| Access is denied | Open the app in a browser, signed in as the account the run uses. An unpublished app can normally be opened only by its owner. On client-managed Qlik Sense, [`--change-app-owner`](/guide/concepts/app-owner-change) can help with that. See also [App Access Issues](#app-access-issues). |
+| Access is denied | Open the app in a browser, signed in as the account the run uses. An unpublished app can normally be opened only by its owner. On client-managed Qlik Sense, [`--change-app-owner`](/guide/concepts/app-owner-change) can help with that. An app that uses section access opens only for accounts [in its section access table](/guide/concepts/section-access#two-accounts). See also [App Access Issues](#app-access-issues). |
 | You have too many sessions active in parallel | See ["Too many sessions active in parallel"](#too-many-sessions-active-in-parallel). |
 | No available Qlik Sense engine was found | Check the app ID first: Qlik Sense says this about an app that does not exist, too. Then check that the Qlik Sense engine is running. |
 

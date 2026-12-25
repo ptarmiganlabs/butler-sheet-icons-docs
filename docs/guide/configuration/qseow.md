@@ -165,7 +165,7 @@ Qlik Sense signs the browser in as **the Windows account that runs Butler Sheet 
 | From a Windows scheduled task     | The account the task is set to run as, not its author |
 | From a Windows service            | The service's account                                 |
 
-A thumbnail is a picture of the sheet as that user sees it, so if an app uses **section access**, or if the account cannot open an app at all, that changes what the thumbnails show. Choose the account as deliberately as you would choose the user for `--logonuserid`.
+A thumbnail is a picture of the sheet as that user sees it, so if an app uses [section access](/guide/concepts/section-access), or if the account cannot open an app at all, that changes what the thumbnails show. Choose the account as deliberately as you would choose the user for `--logonuserid`.
 
 The log names the account Qlik Sense actually signed in, once per app:
 
@@ -258,7 +258,7 @@ BSI_QSEOW_CST_LOGON_USER_DIR=ACME
 BSI_QSEOW_CST_LOGON_USER_ID=svc_thumbnails
 ```
 
-The thumbnails show what the logon user sees, as with the login form, so section access and sheet visibility follow that user. The certificate files are the ones from [Certificate Setup](#certificate-setup); nothing new is exported.
+The thumbnails show what the logon user sees, as with the login form, so [section access](/guide/concepts/section-access) and sheet visibility follow that user. The certificate files are the ones from [Certificate Setup](#certificate-setup); nothing new is exported.
 
 ### What it needs {#login-method-session-needs}
 
@@ -498,7 +498,7 @@ You can use either `create-sheet-thumbnails` or `create-sheet-icons` with QSEoW 
 
 ## Content Library Setup
 
-Butler Sheet Icons uploads images to a QSEoW content library.
+Butler Sheet Icons uploads images to a QSEoW content library. Everybody who may read the library may open all the pictures in it, also those from apps that they can't open. See [Who can open the pictures](/guide/concepts/section-access#content-library).
 
 ### Default Library
 

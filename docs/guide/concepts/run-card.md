@@ -224,7 +224,7 @@ Anyone parsing Butler Sheet Icons log output should note:
 | --- | --- |
 | `App version: <version>` (printed by every command) | The framed header: `BUTLER SHEET ICONS <version> -- <job>` |
 | `--------------------------------------------------` + `About to process app <id>` | `app 1/3  <id>` (dry runs: `plan app 1/3  <id>`) |
-| `App name: "..."` / `App is published: ...` / `Number of sheets in app: N` at info | One line: `"App name" -- N sheet(s), published` (individual lines still at verbose) |
+| `App name: "..."` / `App is published: ...` / `Number of sheets in app: N` at info | One line: `"App name" -- N sheet(s), published` (individual lines still at verbose). From BSI 6.1.0 the line ends with `, uses section access` for an app that [does](/guide/concepts/section-access), and with `, section access not known` when Qlik Sense does not say |
 | `Processing sheet 1: '...', sheet id '...', engine sheet id '...', ...` (~230 columns) | `sheet  1/11  captured  '...'` (long form at verbose) |
 | `Excluded sheet: 1: '...'` | `sheet  1/11  excluded  '...'  (--exclude-sheet-...)` |
 | `Done processing app <id>` at info | At verbose; the RESULT block closes the run instead |

@@ -137,6 +137,7 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
       "name": "Sales",
       "outcome": "success",
       "sheetCount": 6,
+      "sectionAccess": false,
       "sheetsUpdated": 5,
       "durationMs": 61234,
       "sheets": [
@@ -168,6 +169,7 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
       "name": "Finance",
       "outcome": "failed",
       "sheetCount": 4,
+      "sectionAccess": false,
       "sheetsUpdated": null,
       "durationMs": null,
       "sheets": []
@@ -200,6 +202,7 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
 | `apps[].outcome` | `success`, `partial`, `failed` or `interrupted` |
 | `apps[].name` | The app's name, or `null` if the app failed before it could be read |
 | `apps[].sheetCount` | Sheets in the app, or `null` if the app failed before they were read |
+| `apps[].sectionAccess` | `true` if the app uses [section access](/guide/concepts/section-access), `false` if not, and `null` when that is not known. Always `null` for `remove-sheet-icons`, which does not ask. BSI 6.1.0 or later |
 | `apps[].sheetsUpdated` | Sheets that were given a new thumbnail, or `null` when not known |
 | `apps[].durationMs` | How long the app took, in milliseconds, or `null` |
 | `apps[].sheets` | What happened to each sheet: its position `n`, its `id` (as in the sheet's address in the browser), its `title`, the `action` (`update`, `blur`, `skip` or `clear`), and for a skipped or blurred sheet the `reason`, which names the option or rule responsible |
@@ -317,9 +320,9 @@ Before the report, a run writes a line each time it moves on, so a program can s
 | --- | --- | --- |
 | `run.start` | Once, when the apps are chosen and before the first one | `tool`, `toolVersion`, `command`, `dryRun`, `selection` (as in the report), and `appIds`, the apps in the order they will be processed |
 | `app.start` | Work on an app begins | `appId`, its position `n`, and `total`, the number of apps in the run |
-| `app.open` | The app is open and its sheets are listed. This can take a while after `app.start` | `appId`, `name`, `sheetCount` |
+| `app.open` | The app is open and its sheets are listed. This can take a while after `app.start` | `appId`, `name`, `sheetCount`, `sectionAccess` |
 | `sheet.done` | A sheet is done (see below) | `appId`, `sheetId`, and the sheet as the report shows it: `n`, `title`, `action`, `reason` |
-| `app.done` | Work on the app has ended, whatever the outcome | `appId`, and the app as the report shows it: `name`, `outcome`, `sheetCount`, `sheetsUpdated`, `durationMs` |
+| `app.done` | Work on the app has ended, whatever the outcome | `appId`, and the app as the report shows it: `name`, `outcome`, `sheetCount`, `sectionAccess`, `sheetsUpdated`, `durationMs` |
 | `run.done` | The run has ended. This is the report | See [What the report contains](#what-the-report-contains) |
 
 Every line also has `schemaVersion` and `time`. The progress lines carry the same values as the report, so the two never disagree.
@@ -329,10 +332,10 @@ A run over one app with two sheets, where the second sheet is excluded, writes t
 ```json
 {"type":"run.start","schemaVersion":1,"time":"2026-12-15T02:00:00.000Z","tool":"butler-sheet-icons","toolVersion":"x.y.z","command":"qseow create-sheet-thumbnails","dryRun":false,"selection":{"named":1,"fromSelector":0,"total":1,"selector":null},"appIds":["4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f"]}
 {"type":"app.start","schemaVersion":1,"time":"2026-12-15T02:00:00.010Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","n":1,"total":1}
-{"type":"app.open","schemaVersion":1,"time":"2026-12-15T02:00:21.400Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","sheetCount":2}
+{"type":"app.open","schemaVersion":1,"time":"2026-12-15T02:00:21.400Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","sheetCount":2,"sectionAccess":false}
 {"type":"sheet.done","schemaVersion":1,"time":"2026-12-15T02:00:24.950Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","sheetId":"b8f6e2a4-6d3c-4f8e-9a1b-2c3d4e5f6a7b","n":1,"title":"Overview","action":"update","reason":null}
 {"type":"sheet.done","schemaVersion":1,"time":"2026-12-15T02:00:25.010Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","sheetId":"e1c4a7d0-1b2c-4d3e-8f90-a1b2c3d4e5f6","n":2,"title":"Drafts","action":"skip","reason":"--exclude-sheet-tag"}
-{"type":"app.done","schemaVersion":1,"time":"2026-12-15T02:00:31.200Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","outcome":"success","sheetCount":2,"sheetsUpdated":1,"durationMs":31190}
+{"type":"app.done","schemaVersion":1,"time":"2026-12-15T02:00:31.200Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","outcome":"success","sheetCount":2,"sectionAccess":false,"sheetsUpdated":1,"durationMs":31190}
 ```
 
 What a `sheet.done` line means depends on the run:

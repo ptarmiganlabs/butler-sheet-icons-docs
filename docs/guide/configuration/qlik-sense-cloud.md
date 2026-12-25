@@ -57,7 +57,7 @@ butler-sheet-icons qscloud create-sheet-icons
 
 ## Login Credentials
 
-Butler Sheet Icons needs web login credentials to access the Qlik Sense Cloud interface for taking screenshots.
+Butler Sheet Icons needs web login credentials to access the Qlik Sense Cloud interface for taking screenshots. The thumbnails show the data of the user who signs in, to everybody who opens the app. That matters in apps that use [section access](/guide/concepts/section-access).
 
 ### Username/Password Method
 

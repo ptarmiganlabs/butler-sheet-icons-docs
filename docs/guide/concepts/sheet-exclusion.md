@@ -7,6 +7,7 @@ Exclude sheets when creating thumbnails to keep special-purpose sheets unchanged
 - Special sheets (e.g., Intro, Help, Definitions) shouldn’t get miniatures of their layout.
 - Your organization may require a fixed icon for the first sheet across all apps.
 - In QS Cloud, published apps allow updating only private sheets. Excluding public/published sheets avoids access errors during updates of published apps.
+- In an app that uses section access, a thumbnail can show data that not everybody may see. See [Section Access](/guide/concepts/section-access).
 
 ## Exclusion options
 
