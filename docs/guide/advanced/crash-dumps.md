@@ -147,7 +147,7 @@ The same rename applies to the Qlik Sense Cloud form, `Could not obtain a browse
 Crash dumps go through best-effort redaction before they are written. The following are automatically replaced with the text `[REDACTED]` (or `[REDACTED]@` for URLs):
 
 - **URLs with embedded credentials** — `https://user:secret@host/...` becomes `https://[REDACTED]@host/...`
-- **`Authorization` headers** — `Authorization: Bearer eyJhbGciOi…` becomes `Authorization: Bearer [REDACTED]`
+- **`Authorization` headers** — `Authorization: Bearer eyJhbGciOi…` becomes `Authorization: Bearer [REDACTED]`. From BSI 6.1.0, more kinds of headers are recognised; see [Authorization headers](/reference/log-redaction#authorization-headers)
 - **Common key=value patterns** — `password=hunter2`, `api_key=abcdef`, `token=xyz123`, `clientSecret=topsecret`, and similar
 - **JSON-style quoted secrets** — `"password": "hunter2"` becomes `"password": "[REDACTED]"`
 - **Absolute file system paths in stack traces** — shortened to `[path]` or kept as the relative `src/...` portion

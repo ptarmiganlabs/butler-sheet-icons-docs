@@ -33,6 +33,7 @@ The list covers the property names most likely to contain a credential, includin
 - `accessKey`, `access_key`
 - `clientSecret`, `client_secret`
 - `BSI_CLOUD_API_KEY`, `BSI_QSEOW_CST_LOGON_PWD`, `BSI_QSEOW_CST_CERT_FILE`, `BSI_QSEOW_CST_CERTKEY_FILE`
+- `cookie`, `set-cookie` — the headers that can hold a browser session. See [Cookies from Qlik Sense Cloud](#cookies). *(BSI 6.1.0 and later.)*
 
 If you add a new option that carries a credential, add the property name to the secret-names list in the source code so it is redacted on the next run.
 
@@ -41,13 +42,32 @@ If you add a new option that carries a credential, add the property name to the 
 The redaction also matches common patterns in free text, so log messages and stack traces that mention secrets in passing are cleaned up as well. The text `[REDACTED]` is substituted for the matched value. The following patterns are recognised:
 
 - **URLs with embedded credentials** — `https://user:secret@host/...` becomes `https://[REDACTED]@host/...`
-- **Authorization headers** — `Authorization: Bearer eyJhbGciOi…` becomes `Authorization: Bearer [REDACTED]`. The same applies to `Basic …` and `Token …` schemes.
+- **Authorization headers** — `Authorization: Bearer eyJhbGciOi…` becomes `Authorization: Bearer [REDACTED]`. The same applies to `Basic …` and `Token …` schemes. From BSI 6.1.0 the value is also hidden after other words, and when there is no such word. See [Authorization headers](#authorization-headers).
 - **`key=value` and `key:value` patterns** — `password=hunter2`, `api_key=abcdef`, `clientSecret: topsecret`, and similar. The recognised key names are close to the secret-names list above, but not identical: this pattern also matches a bare `auth`, and it does not match the `BSI_*` environment variable names. Note that a match written with a colon is rewritten using `=`, so `clientSecret: topsecret` appears in the log as `clientSecret=[REDACTED]`.
 - **JSON-style quoted secrets** — `"password": "mysecret"` becomes `"password": "[REDACTED]"`.
 - **Quoted values after a secret-named setting** — `--logonpwd "my pass phrase"` becomes
   `--logonpwd "[REDACTED]"`, and `logonpwd="my pass phrase"` becomes `logonpwd="[REDACTED]"`.
   Quoting is the usual way to pass a password containing spaces, and the whole quoted value is
   removed — not just its first word. *(BSI 5.0.0 and later.)*
+
+#### Authorization headers
+
+An `Authorization` header holds the key or the password that one program sends to another. It can end up in a log when an error message repeats the request that failed.
+
+Up to BSI 6.0.1, the value was hidden only when it came after the word `Bearer`, `Basic` or `Token`. From BSI 6.1.0 it is also hidden after another word, such as `ApiKey` or `Negotiate`, and when there is no such word:
+
+| In the message | In the log |
+| --- | --- |
+| `Authorization: Bearer eyJhbGciOi…` | `Authorization: Bearer [REDACTED]` |
+| `Authorization: ApiKey 3f9a81c2…` | `Authorization: ApiKey [REDACTED]` |
+| `Authorization: 3f9a81c2…` | `Authorization: [REDACTED]` |
+| `Proxy-Authorization: Negotiate YIIGhgYGK…` | `Proxy-Authorization: Negotiate [REDACTED]` |
+
+After `Bearer`, `Basic` or `Token`, any value is hidden. After another word, or without one, the value is hidden if it looks like a key: it has at least ten characters, and there is a digit in it, a capital letter right after a small one, or 24 small letters in a row. Messages such as `Authorization: required` and `Authorization header is missing` can therefore still be read.
+
+A `Digest` header is not changed. It holds a one-time answer that is calculated from the password, not the password itself.
+
+The API key that Butler Sheet Icons sends to Qlik Sense Cloud always comes after `Bearer`, so earlier versions hid it too.
 
 #### One command-line shape is deliberately not redacted
 
@@ -65,6 +85,38 @@ that is refused has [rules of its own](#refused-command-line).
 
 The one thing to be aware of: if you paste your own command line into a support request or a GitHub
 issue, **check it yourself first**. Butler Sheet Icons did not write that text and has not seen it.
+
+### Cookies from Qlik Sense Cloud {#cookies}
+
+::: warning Requires BSI 6.1.0 or later
+In earlier versions, the debug log showed cookies in full. If you have a debug log from an earlier version, take out the `set-cookie` lines and the cookies below them before you share it.
+:::
+
+With `--loglevel debug` or `--loglevel silly`, the log shows the headers that Qlik Sense Cloud answers with. There can be cookies among them. A cookie can hold a session, and a session is as good as a password for as long as it lasts, so the log only says that there were cookies:
+
+```
+debug: CLOUD Got response 1 (headers): {
+  "content-type": "application/json",
+  "set-cookie": "***redacted***",
+  "date": "Thu, 24 Dec 2026 14:22:46 GMT"
+}
+```
+
+The other log levels, `info` among them, do not show these headers in any version.
+
+### Pictures in the debug log {#pictures-in-the-debug-log}
+
+::: warning Requires BSI 6.1.0 or later
+In earlier versions, the debug log held every picture that was uploaded to Qlik Sense Cloud, as long rows of numbers. Anyone with the log can turn those numbers back into the picture, and see what is on the sheet. If you have a debug log from an earlier version, take out the lines with `"method":"put"` in them before you share it. Each of those lines holds a picture.
+:::
+
+A picture of a sheet can be just as confidential as a password. With `--loglevel debug` or `--loglevel silly`, the log shows the requests that are sent to Qlik Sense Cloud, but only says how large an uploaded picture is:
+
+```
+debug: CLOUD Sending request 1 using config: {"method":"put", … ,"data":"[657227 bytes]"}
+```
+
+The other log levels have no pictures in them in any version. Nor does the log of a run against Qlik Sense Enterprise on Windows, at any level.
 
 ## Where does the redaction happen?
 
