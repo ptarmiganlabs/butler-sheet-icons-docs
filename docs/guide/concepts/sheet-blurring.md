@@ -3,7 +3,11 @@
 Create blurred versions of sheet thumbnails to hide sensitive details while keeping overall layout context. Butler Sheet Icons (BSI) can blur selected sheets using flexible filters and a configurable blur intensity.
 
 - Works with both Qlik Sense Cloud and Qlik Sense Enterprise on Windows (QSEoW).
-- Blurred images are generated for all sheets and saved to disk alongside regular thumbnails. If a sheet matches any blur filter, its blurred image is set as the sheet icon.
+- A blurred copy of every sheet's picture is saved on the computer that runs BSI, next to the regular one. If a sheet matches any blur filter, the blurred picture is uploaded and becomes the sheet's icon. The regular one is not uploaded.
+
+::: warning Do you already blur sheets? Run again with BSI 6.1.0 or later
+Earlier versions also uploaded the readable picture of a blurred sheet. See [What is uploaded to Qlik Sense](#what-is-uploaded).
+:::
 
 ::: warning The image directory holds unblurred images too
 Blurring hides a sheet in Qlik Sense, not on the computer that runs Butler Sheet Icons. The image directory keeps the regular thumbnail next to the blurred one. From BSI 6.0.1 it can also hold an unblurred [picture of a sheet that could not be captured](/guide/troubleshooting#picture-of-a-failed-sheet).
@@ -144,6 +148,64 @@ butler-sheet-icons qscloud create-sheet-thumbnails `
 ```
 
 :::
+
+## What is uploaded to Qlik Sense {#what-is-uploaded}
+
+::: warning Changed in BSI 6.1.0: run again if you blur sheets
+Earlier versions uploaded **both** pictures of every sheet: the blurred one, and the one that can be read. A blurred sheet showed the blurred picture, but the readable one was stored next to it. Somebody who knew or guessed its address could open it.
+
+Upgrade, and run Butler Sheet Icons once more with the same options as before. The run takes care of the readable pictures of the sheets that it blurs. See [What to do after upgrading](#after-upgrading).
+:::
+
+Butler Sheet Icons uploads one picture for each sheet, the one that the sheet is going to show:
+
+| The sheet is | Uploaded            | Stays on the computer that runs BSI |
+| ------------ | ------------------- | ----------------------------------- |
+| blurred      | the blurred picture | both pictures                       |
+| not blurred  | the regular picture | both pictures                       |
+
+Who could open the readable pictures depends on where they are stored:
+
+- **Client-managed Qlik Sense:** everybody who may read the content library. A content library has [security rules of its own](/guide/concepts/section-access#content-library), so this can include people who may not open the app.
+- **Qlik Sense Cloud:** everybody who may open the app. The pictures are stored in the app itself.
+
+### What to do after upgrading {#after-upgrading}
+
+If you have never blurred a sheet, there is nothing to do.
+
+Otherwise, run `create-sheet-thumbnails` again for the same apps, **with the same options as before**. For each sheet that the run blurs, the readable picture that is already in Qlik Sense goes away:
+
+- **Client-managed Qlik Sense:** the blurred picture is stored over the readable one, under the same file name. So a blurred sheet has two files in the content library, and both are blurred:
+
+  ```text
+  thumbnail-<app id>-3.png
+  thumbnail-<app id>-3-blurred.png
+  ```
+
+- **Qlik Sense Cloud:** the readable picture is deleted from the app's media library. If that fails, [a warning](/guide/configuration/qlik-sense-cloud#warnings-about-old-images) names the picture.
+
+This also works for a sheet that has been moved to another place in the app since the last run, and for a sheet that you blur for the first time.
+
+::: tip If you use the pictures somewhere else
+If a mashup or a web page shows `thumbnail-<app id>-3.png` from the content library, and sheet 3 is blurred, it now shows the blurred picture.
+:::
+
+### Pictures that a run does not reach {#not-reached}
+
+A run only takes care of the sheets that it captures and blurs. A readable picture from an earlier version can still be there if:
+
+- the sheet is excluded now, or could not be captured in the last run
+- the sheet has been removed from the app
+- on client-managed Qlik Sense, the sheet has had more than one other place in the app over time. The run finds the picture from the place that the sheet had in the last run, but not from places before that
+- on client-managed Qlik Sense, the app has been deleted. Its pictures are still in the content library
+- on client-managed Qlik Sense, an earlier run used another content library with `--contentlibrary`
+
+Delete those pictures yourself:
+
+- **Client-managed Qlik Sense:** in the QMC, open **Content libraries**, edit the library, and choose **Contents** under **Associated items**. Select the pictures and click **Delete**. Their names start with `thumbnail-`, followed by the app's id and the number of the sheet. If you are not sure which ones to delete, or if sheets have been moved or removed since you began to blur them, delete all the pictures of the app and then run `create-sheet-thumbnails` again. [`qseow remove-sheet-icons`](/reference/qseow#remove-sheet-icons) does not delete any pictures.
+- **Qlik Sense Cloud:** run [`qscloud remove-sheet-icons`](/reference/qscloud#remove-sheet-icons) for the app, which deletes all its thumbnail pictures, and then `create-sheet-thumbnails` again.
+
+The computer that runs Butler Sheet Icons keeps both pictures of every sheet, in the folder given by `--imagedir`. Let only the right people read that folder.
 
 ## Files on disk
 
