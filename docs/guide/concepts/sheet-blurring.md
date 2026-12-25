@@ -204,9 +204,55 @@ The check asks one question: is there a tag with this name in the QMC, under **T
 - **A value made only of spaces counts as a tag name**, and no tag can have it. A stray space in `set BSI_QSEOW_CST_BLUR_SHEET_TAG= ` in a Windows batch file, or `BSI_QSEOW_CST_BLUR_SHEET_TAG=" "` in a `.env` file, now stops the run. Remove the variable, or the space.
 - **If the repository cannot be asked**, for example because the repository service does not answer, the run does not start either.
 
-Sheet numbers and titles are not checked this way, because blurring sheet 5 across a set of apps where some have fewer sheets is a normal thing to do. Check them in a [dry run](/guide/concepts/dry-run): if a blur option matched nothing, no row in the `Would do` column says `blurred`.
+Sheet numbers and titles are not checked this way, because blurring sheet 5 across a set of apps where some have fewer sheets is a normal thing to do. The run tells you about those instead: see [A number or title that matches no sheet](#no-matching-sheet).
 
 On Qlik Sense Cloud nothing changes. Sheets cannot be tagged there, and both tag options are ignored with a warning.
+
+## A number or title that matches no sheet {#no-matching-sheet}
+
+::: warning Requires BSI 6.1.0 or later
+In earlier versions, nothing tells you. A spelling mistake in `--blur-sheet-title` looks just like a run where everything went well, but **the sheet you wanted to blur gets a readable thumbnail**. Check the options in a [dry run](/guide/concepts/dry-run): if a blur option matched nothing, no row in the `Would do` column says `blurred`.
+:::
+
+`--blur-sheet-number`, `--blur-sheet-title`, `--exclude-sheet-number` and `--exclude-sheet-title` pick sheets by their number or title. For each app, the log names the numbers and titles that match none of its sheets. At the end of the run, the `RESULT` block names the ones that matched no sheet in any app:
+
+```text
+app 1/2  11111111-1111-4111-8111-111111111111
+  "Sales" -- 3 sheet(s), published
+  no sheet matches --blur-sheet-title "Salse"
+  ...
+app 2/2  22222222-2222-4222-8222-222222222222
+  "Finance" -- 2 sheet(s), published
+  no sheet matches --blur-sheet-title "Margins", "Salse"
+  ...
+RESULT  ok
+  apps          2 ok, 0 failed
+  sheets        5 seen, 5 captured (1 blurred), 0 excluded
+  NO MATCH      --blur-sheet-title "Salse" matched no sheet in any of the 2 apps checked
+  ...
+```
+
+In this example, the sheet `Margins` is in the Sales app only. That is normal when the same options are used for several apps, so the end of the run does not mention it. `Salse` is in neither app, so it is most likely a mistake.
+
+- **The lines at the end are warnings.** They are printed at `--log-level warn` too, where the rest of the `RESULT` block is not, and also with [`BSI_OUTPUT=off`](/guide/concepts/contact-sheet#overriding-the-choice-bsi-output). The lines for each app are ordinary information.
+- **A dry run** has the same lines at the end of its report, below `Summary:`.
+- **On a colour terminal**, the [contact sheet](/guide/concepts/contact-sheet) and the [live view](/guide/concepts/live-view) show them in yellow, below the counts. The live view leaves out the lines for each app.
+- **Only apps that could be opened are counted.** If one app could not be opened, the line says how many were checked. The sheet may be in the app that is missing.
+- **The run is not stopped**, and its exit code does not change. A program can read the same values in the [JSON report](/guide/advanced/json-run-report#what-the-report-contains), in the field `unmatchedSheetSelectors`.
+
+### What to do
+
+Look at the value in the line:
+
+- **A title** must be written exactly as in Qlik Sense, with the same capital letters and spaces. The sheet may also have been renamed.
+- **A title from an environment variable** is always one title. `BSI_QSEOW_CST_BLUR_SHEET_TITLE=Margins,Budget` looks for a sheet called `Margins,Budget`. To name several sheets, use the option on the command line: `--blur-sheet-title "Margins" "Budget"`.
+- **A number** is the sheet's place in the app, where 1 is the first sheet. The apps may have fewer sheets than you think.
+
+If the value was meant for blurring, the sheet now has a readable thumbnail. Correct the value and run again, and the sheet gets a blurred one.
+
+To find such a mistake before anything is changed, do a [dry run](/guide/concepts/dry-run) first.
+
+A sheet status that does not exist is refused before the run starts. A sheet tag that does not exist [stops the run](#a-blur-tag-must-exist).
 
 ## Related
 

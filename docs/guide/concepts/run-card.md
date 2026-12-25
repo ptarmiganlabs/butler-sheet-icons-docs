@@ -91,7 +91,10 @@ Points worth knowing:
   tag that does not exist at all [stops the run](/guide/concepts/sheet-blurring#a-blur-tag-must-exist)
   before this point.) Match
   counts are shown for tag rules on client-managed Qlik Sense; number, title and status
-  rules are listed without counts because they are evaluated per sheet during the run. Qlik
+  rules are listed without counts because they are evaluated per sheet during the run. From
+  BSI 6.1.0, a number or title that matched no sheet in any app is
+  [named on a `NO MATCH` line](/guide/concepts/sheet-blurring#no-matching-sheet) in the RESULT
+  block. Qlik
   Sense Cloud has no sheet tags, so its plans show only number, title and status rules. See
   [Sheet exclusion](/guide/concepts/sheet-exclusion) and
   [Sheet blurring](/guide/concepts/sheet-blurring) for the rules themselves.
@@ -163,7 +166,10 @@ for the full behaviour of the switch.
   are printed even at `--log-level warn` or `error`.
 - On a **real run**, the whole run card — header, PLAN, progress and RESULT — logs at
   `info`. A real run of the four thumbnail commands at `--log-level warn` stays quiet —
-  choosing a quiet level is respected. (The other commands — `browser`, `doctor`,
+  choosing a quiet level is respected. There is one exception, from BSI 6.1.0: the `NO MATCH`
+  lines about a
+  [sheet number or title that matches no sheet](/guide/concepts/sheet-blurring#no-matching-sheet)
+  are warnings, so they are printed at `warn` too. (The other commands — `browser`, `doctor`,
   `qscloud list-collections` — print their header regardless of level, as the old
   `App version:` line always did.)
 - At `--log-level verbose` and below, the detailed per-sheet lines (sheet id, engine sheet

@@ -129,6 +129,7 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
       "noIcon": 0
     }
   },
+  "unmatchedSheetSelectors": [],
   "apps": [
     {
       "id": "4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f",
@@ -192,6 +193,7 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
 | `selection` | How the apps were chosen: how many were named with `--appid` (`named`), how many came from `--qliksensetag` or `--collectionid` (`fromSelector`), how many apps that made in all (`total`), and which tag or collection it was (`selector`). `null` when the run stopped before it had chosen its apps |
 | `counts.apps` | Apps by outcome. `notStarted` counts the apps a stopped run never reached |
 | `counts.sheets` | Sheets by what happened to them: `seen`, `captured`, `blurred`, `excluded`, and for `remove-sheet-icons`, `cleared` and `noIcon` (had no icon to remove) |
+| `unmatchedSheetSelectors` | The [sheet numbers and titles that matched no sheet](/guide/concepts/sheet-blurring#no-matching-sheet) in any app, as a list of `{ "option": "blur-sheet-title", "value": "Salse" }`. An empty list when every value matched a sheet, or none was given. `null` when that is not known, because no app could be checked, and always for `remove-sheet-icons`, which has none of the options. BSI 6.1.0 or later |
 | `apps` | One entry per app the run started on, in the order they were processed |
 | `apps[].outcome` | `success`, `partial`, `failed` or `interrupted` |
 | `apps[].name` | The app's name, or `null` if the app failed before it could be read |

@@ -240,6 +240,7 @@ butler-sheet-icons qscloud create-sheet-thumbnails `
 - Hidden sheets, and sheets with no objects on them, are never updated by BSI (both QS Cloud and QSEoW). See [Sheets that are always skipped](#sheets-that-are-always-skipped).
 - If you get “Access denied” in QS Cloud on a published app, add `--exclude-sheet-status public published` to skip non-updatable sheets.
 - Combine multiple exclude filters; they’re additive.
+- A sheet number or title that matches no sheet is named in the log and at the end of the run (BSI 6.1.0 or later). It is most often a spelling mistake. See [A number or title that matches no sheet](/guide/concepts/sheet-blurring#no-matching-sheet).
 - For privacy without fully excluding, consider blurring instead (see below).
 
 ## Related
