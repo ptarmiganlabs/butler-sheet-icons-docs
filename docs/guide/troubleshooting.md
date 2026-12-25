@@ -1678,6 +1678,8 @@ is corrected or removed.
 
 ::: warning Requires BSI 5.0.0 or later
 These messages were added in 5.0.0. In earlier versions the same situations produced no message at all: the browser was accepted, the log said which browser was being used, and the run failed later with an error that named none of this.
+
+The two messages about a browser that is there but may not be run were added in 6.1.0. Before that, such a browser was accepted, and the run failed when it was started.
 :::
 
 **Symptoms:**
@@ -1688,9 +1690,9 @@ These messages were added in 5.0.0. In earlier versions the same situations prod
 
 **Cause:**
 
-A cached browser has to pass four checks before BSI will use it — the right browser, built for this operating system, with the browser program actually present, and matching the build that `--browser-version` resolved to. See [Cached browser](/guide/concepts/browser-detection-and-environment-variables#cached-browser).
+A cached browser has to pass four checks before BSI will use it — the right browser, built for this operating system, with a browser program that is present and can be started, and matching the build that `--browser-version` resolved to. See [Cached browser](/guide/concepts/browser-detection-and-environment-variables#cached-browser).
 
-When no cached browser passes, BSI reports the check that stopped it. The three messages below are the ones you will see.
+When no cached browser passes, BSI reports the check that stopped it. The messages below are the ones you will see.
 
 #### The cache came from a different operating system
 
@@ -1748,6 +1750,74 @@ butler-sheet-icons browser list-installed
 
 That command prints the installation folder for each cached build. Note that it lists a build whether or not the browser program inside it survived the copy, so seeing the build listed is **not** by itself proof that the copy is complete — open the folder and confirm the browser program is there.
 
+#### The browser lost its execute permission {#browser-lost-execute-permission}
+
+```
+Found 1 cached chrome build(s) for this machine whose browser executable is not marked as
+executable, so it cannot be started: 157.0.8103.50. This happens when a browser cache is
+copied with a tool that drops file permissions - PowerShell's Compress-Archive and several
+zip tools do. Copy the cache again with tar, which keeps permissions, or restore them in
+place with: chmod -R a+x "/opt/bsi/browser-cache". Browser cache directory:
+/opt/bsi/browser-cache
+```
+
+This happens on Linux and macOS, with BSI 6.1.0 or later. The browser program is there, but the file has lost its _execute_ permission on the way, and without it the operating system refuses to start the program.
+
+**Solution:** restore the permission, with the command that the message prints:
+
+```bash
+chmod -R a+x "/opt/bsi/browser-cache"
+```
+
+Then run [`browser check`](/reference/browser#check) to see that the browser starts. If you copy the cache again later, pack it with `tar`, which keeps permissions.
+
+`browser install` does not download a new browser over one that is already in the cache. It stops with the same explanation:
+
+```
+The cached chrome 157.0.8103.50 at /opt/bsi/browser-cache/chrome/linux-157.0.8103.50 cannot
+be started: its browser executable is not marked as executable.
+```
+
+#### This account is not allowed to run the browser {#account-may-not-run-browser}
+
+```
+Found 1 cached chrome build(s) for this machine whose browser executable this account is not
+allowed to run: 157.0.8103.50. Check who owns the file and who may run it, and whether its
+disk is mounted with the noexec option, which stops every program on it. Browser cache
+directory: /opt/bsi/browser-cache
+```
+
+This happens on Linux and macOS, with BSI 6.1.0 or later. The browser program has an execute permission, and the operating system still does not let this account run it. There are two reasons for that:
+
+- **The permission is for somebody else.** The browser was installed by an administrator, for example, and BSI runs as a service account.
+- **The disk is mounted with the `noexec` option.** No program on such a disk can be started, whatever the permissions of its file say.
+
+**Solution:** look at the owner and the permissions of the browser program first. [`browser check`](/reference/browser#check) prints the command, with the full path filled in:
+
+```bash
+ls -l "/opt/bsi/browser-cache/chrome/linux-157.0.8103.50/chrome-linux64/chrome"
+```
+
+If the account that runs BSI may not run the file, give it permission to read and run the files in the browser cache. If it may, look at the disk. On Linux, this shows its options:
+
+```bash
+findmnt --target "/opt/bsi/browser-cache/chrome/linux-157.0.8103.50/chrome-linux64/chrome"
+```
+
+If `noexec` is among them, keep the browser cache on another disk, and point BSI at it with `--browser-cache-dir` or `BSI_BROWSER_CACHE_DIR`.
+
+#### Another browser build in the cache works
+
+An upgrade can leave two builds in the cache: the old one, which works, and the new one, which was copied in without its permission. After either of the two messages above, BSI then names the build it needs, and the one you could use until the copy is repaired:
+
+```
+This run needs --browser-version "recommended" (build 157.0.8103.50). Other cached chrome
+builds that this machine can run: 156.0.8078.47. Set --browser-version to one of those build
+ids to use it instead.
+```
+
+It does not use the other build unless you tell it to.
+
 #### The requested browser version is not the one you have
 
 ```
@@ -1782,9 +1852,9 @@ The alternative is to stage the exact build it asked for.
 
 #### Finding out before the run fails
 
-[`browser check`](/reference/browser#check) reports every one of the three situations
-above without contacting Qlik Sense, naming the directory, the builds in it, and this
-machine's platform. It is the quickest way to confirm a staged browser is usable.
+[`browser check`](/reference/browser#check) reports every one of the situations above without
+contacting Qlik Sense, naming the directory, the builds in it, and this machine's platform. It is
+the quickest way to confirm a staged browser is usable.
 
 ### Platform-Specific Browser Issues
 
