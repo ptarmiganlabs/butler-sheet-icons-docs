@@ -147,7 +147,11 @@ A real run counts them as excluded, and the run still succeeds:
 
 If an option you passed also excludes the sheet, such as `--exclude-sheet-number`, the run names that option instead.
 
-A skipped sheet is not captured and its thumbnail setting is not changed, exactly as for a sheet excluded by an option. On Qlik Sense Enterprise on Windows it keeps the thumbnail it had. On Qlik Sense Cloud, Butler Sheet Icons deletes the images its earlier runs put in the app's `thumbnails` media folder before capturing, so if the skipped sheet's thumbnail came from an earlier run, the image behind it is gone. This is tracked as [issue #1217](https://github.com/ptarmiganlabs/butler-sheet-icons/issues/1217). Once objects are added to an empty sheet, the next run captures it like any other.
+A skipped sheet is not captured and keeps the thumbnail it had, exactly as a sheet excluded by an option does. Once objects are added to an empty sheet, the next run captures it like any other.
+
+::: warning Qlik Sense Cloud: changed in BSI 6.1.0
+Before 6.1.0, a run on Qlik Sense Cloud deleted the images of earlier runs first. A sheet that was skipped or excluded was then left with a broken thumbnail, even if the run succeeded. See [Repairing broken thumbnails](/guide/configuration/qlik-sense-cloud#repairing-broken-thumbnails).
+:::
 
 ## Examples
 

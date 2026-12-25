@@ -226,7 +226,7 @@ Anyone parsing Butler Sheet Icons log output should note:
 | `Uploading images in folder: ...` / `Uploading file: <name>` (Cloud, per file at info) | `uploaded thumbnails for N sheet(s) to the app's media library` (per-file lines at verbose) |
 | `Number of sheets: N` / `Using blurred thumbnail for sheet N: ...` / `Using regular thumbnail for sheet N: ...` / `Skipping update of sheet N: ...` (update step, both platforms) | `updated N of M sheet(s) with new thumbnails` (per-sheet choices at verbose; the sheet lines above already say `blurred`) |
 | `Removing icon for sheet N: Name '...', ID ..., description '...'` (qscloud remove-sheet-icons, per sheet at info) | `sheet  1/9  cleared  '...'` or `sheet  2/9  no icon  '...'  (no icon currently set)` (long form at verbose) |
-| nothing (remove-sheet-icons media cleanup was silent at info) | `deleted N thumbnail media file(s) from the app media library` per app |
+| nothing (remove-sheet-icons media cleanup was silent at info) | `deleted N thumbnail media file(s) from the app media library` per app. If the icon of a sheet could not be removed (BSI 6.1.0 or later): `kept the thumbnail media files in the app media library, as N sheet(s) may still use them` |
 | nothing | `RESULT ok` / `RESULT PARTIAL` (BSI 6.0.0 or later) / `RESULT FAILED` block closing every real run **that reaches app processing** (pre-loop aborts exit 1 with error lines and no RESULT — key wrappers on the exit code) |
 
 The run card did not change the exit codes. BSI 6.0.0 did: a run that was only partly done now

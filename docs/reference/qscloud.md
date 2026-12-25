@@ -139,6 +139,8 @@ butler-sheet-icons qscloud remove-sheet-icons [options]
 
 ::: tip Check the plan first
 This removes icons and deletes thumbnail media files, with no undo. Add `--dry-run` to see which sheets would be cleared and how many media files would be deleted, before anything is changed. See [Dry Runs](/guide/concepts/dry-run).
+
+From BSI 6.1.0, the media files are kept if the icon of any sheet could not be removed. See [When icons are removed](/guide/configuration/qlik-sense-cloud#when-icons-are-removed).
 :::
 
 ### Options (remove)

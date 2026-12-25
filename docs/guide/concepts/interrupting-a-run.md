@@ -52,23 +52,22 @@ shown above. The words and the numbers match. See [The Run Card](/guide/concepts
 
 ## What happens to the app it was in the middle of
 
-For `create-sheet-thumbnails` on Qlik Sense Enterprise on Windows: **nothing is changed in that
-app.**
+For `create-sheet-thumbnails`: **nothing is changed in that app.**
 
 That is not luck, it is the order of the work. Butler Sheet Icons captures every sheet in an
 app first, and only then uploads the images and points the sheets at them. Stopping during
 the capture means it never reaches the part that writes, so the app keeps the thumbnails it
 already had.
 
-::: warning Qlik Sense Cloud: the old thumbnail images may already be gone
-On Qlik Sense Cloud, `create-sheet-thumbnails` deletes the images in the app's `thumbnails` media
-folder — where its earlier runs put them — _before_ it captures new ones. The sheets keep pointing
-at those images until the run uploads new ones and points the sheets at them. An app you stop
-during the capture, which is where nearly all of the time goes, never gets that far: every sheet
-whose thumbnail came from an earlier run is left pointing at an image that no longer exists.
+If the run is stopped in the short time when it does write, some sheets can have their new
+thumbnail while the others still have the old one. Run the command again on that app to finish
+the job.
 
-Re-run the command on that app to give its sheets new thumbnails. This is tracked as
-[issue #1217](https://github.com/ptarmiganlabs/butler-sheet-icons/issues/1217).
+::: warning Qlik Sense Cloud: changed in BSI 6.1.0
+Before 6.1.0, a run on Qlik Sense Cloud deleted the images of earlier runs _before_ it captured
+new ones, so stopping it left the sheets of that app with broken thumbnails. Run the command again
+on that app to repair them. See
+[How thumbnails are replaced](/guide/configuration/qlik-sense-cloud#how-thumbnails-are-replaced).
 :::
 
 ::: warning `remove-sheet-icons` is different

@@ -240,7 +240,7 @@ This changes what such a QSEoW run leaves behind: it can now have applied new th
 A sheet with no objects on it shows Qlik Sense's "get started" placeholder rather than a sheet, and used to fail like this with `--includesheetpart` `1`, `2` or `3`, the log line ending in ``Waiting for selector `#grid-wrap` failed``. From 5.5.2 such a sheet is skipped instead, with the reason `no objects on the sheet`, and the app succeeds. See [Sheets that are always skipped](/guide/concepts/sheet-exclusion#sheets-that-are-always-skipped).
 :::
 
-On Qlik Sense Cloud that old image may no longer exist. Before capturing, Butler Sheet Icons deletes the images in the app's `thumbnails` media folder, which is where its earlier runs put them. A sheet that fails to capture keeps pointing at its old thumbnail, so if that thumbnail came from an earlier run, the image behind it is gone until a later run captures the sheet. This is tracked as [issue #1217](https://github.com/ptarmiganlabs/butler-sheet-icons/issues/1217).
+On Qlik Sense Cloud this requires BSI 6.1.0 or later. Earlier versions deleted the images of earlier runs before they captured new ones, so a sheet that could not be captured was left with a broken thumbnail until a later run captured it. See [How thumbnails are replaced](/guide/configuration/qlik-sense-cloud#how-thumbnails-are-replaced).
 
 **What to do:** find the sheet named in the per-sheet log line and work through the usual causes in order:
 
@@ -378,8 +378,8 @@ In earlier versions the run carried on after a failed upload and repointed **eve
 
 **What to do:**
 
-1. **Your sheets are safe.** Nothing in the app was changed, so its existing icons are intact. There is no cleanup to do.
-2. **Read the lines immediately above**, prefixed `CLOUD UPLOAD 1` or `QSEOW UPLOAD 1`. Those name the underlying reason — that is where the actual cause is. Common ones are an image larger than the tenant or server accepts, a content library that does not exist or that the account cannot write to, and network interruptions.
+1. **Your sheets are safe.** The sheets were not changed, so their existing icons are intact. There is no cleanup to do. On Qlik Sense Cloud this requires BSI 6.1.0 or later: earlier versions had already deleted the old images at this point, so the sheets have broken icons until a run succeeds.
+2. **Read the lines immediately above**, prefixed `CLOUD UPLOAD 1` or `QSEOW UPLOAD 1`. Those name the underlying reason — that is where the actual cause is. Common ones are an image larger than the tenant or server accepts, a content library that does not exist or that the account cannot write to, and network interruptions. On Qlik Sense Cloud, versions before 6.1.0 could also run into [the limit on uploads per minute](/guide/configuration/qlik-sense-cloud#a-pause-in-the-log) in an app with many sheets.
 3. **Fix the cause and re-run.** The command is safe to run again.
 
 Every image is attempted before the run stops, so one failure does not hide the others — the count tells you how widespread the problem is.
@@ -2275,7 +2275,7 @@ Check the size of a file in the image directory. On macOS, `sips -g pixelWidth -
 
    The run continues and the thumbnail is still uploaded, only its shape is off. Try another `--includesheetpart` value: `4`, the whole page, gets taller and shorter with the window on both platforms.
 
-**Still stretched after a new run?** The browser you view the hub in may be showing the old images. Butler Sheet Icons uploads each thumbnail under the same file name every time, so reload the hub page without the cache (Ctrl+F5, or Cmd+Shift+R on macOS).
+**Still stretched after a new run?** The browser you view the hub in may be showing the old images. On Qlik Sense Enterprise on Windows, Butler Sheet Icons uploads each thumbnail under the same file name every time. Versions before 6.1.0 did so on Qlik Sense Cloud too. Reload the hub page without the cache (Ctrl+F5, or Cmd+Shift+R on macOS).
 
 ### Screenshot Quality Issues
 
