@@ -82,7 +82,8 @@ If the run was [changing app owners](/guide/concepts/app-owner-change), the app 
 middle of is given back to its original owner before Butler Sheet Icons exits, together with any
 of the login user's own objects the owner change moved. A second Ctrl-C, or the shutdown time
 limit running out, cuts that short — see
-[If Butler Sheet Icons is killed](/guide/concepts/app-owner-change#if-killed).
+[If Butler Sheet Icons is killed](/guide/concepts/app-owner-change#if-killed). A program can find
+such an app in the [JSON report](/guide/advanced/json-run-report#app-owners) (BSI 6.1.0 or later).
 :::
 
 ## How long it takes
