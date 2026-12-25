@@ -353,7 +353,7 @@ From 5.1.0 a pasted URL is accepted, but only its host is used. A value carrying
 error: option '--host <host>' argument 'https://sense.example.com/form/hub' is invalid. Enter the host on its own, for example "sense.example.com" - a path is not part of it. A virtual proxy prefix, if there is one, goes in --prefix.
 ```
 
-Each of those parts has its own option — the ports are `--engineport`, `--qrsport` and `--port`; a virtual proxy prefix is `--prefix`; the logon and API users carry the credentials. A blank value most often comes from an empty `BSI_QSEOW_CST_HOST=` line in a `.env` file; the [interactive wizard](/guide/interactive-mode#before-anything-runs) can now repair such a value in place.
+Each of those parts has its own option — the ports are `--engineport`, `--qrsport` and `--port`; a virtual proxy prefix is `--prefix`; the logon and API users carry the credentials. An address with a user name and a password in it is not repeated in the message from BSI 6.1.0. Earlier versions printed it in full; see [If an earlier version printed a password](/reference/log-redaction#earlier-version-printed-a-password). A blank value most often comes from an empty `BSI_QSEOW_CST_HOST=` line in a `.env` file; the [interactive wizard](/guide/interactive-mode#before-anything-runs) can now repair such a value in place.
 :::
 
 ### `Failed to upload N of M thumbnail image(s)`

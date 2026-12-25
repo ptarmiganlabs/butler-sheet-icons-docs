@@ -60,14 +60,15 @@ at exactly that rule removed useful words from Butler Sheet Icons' own error mes
 **In practice this does not expose your password**, because Butler Sheet Icons never writes your
 command line to the log. Settings are redacted by *name* — anything called `logonpwd` or `apikey`
 is replaced whatever it contains — which is reliable in a way pattern matching is not. The
-interactive wizard does the same when it prints a command line for you to reuse.
+interactive wizard does the same when it prints a command line for you to reuse. A command line
+that is refused has [rules of its own](#refused-command-line).
 
 The one thing to be aware of: if you paste your own command line into a support request or a GitHub
 issue, **check it yourself first**. Butler Sheet Icons did not write that text and has not seen it.
 
 ## Where does the redaction happen?
 
-The redaction is implemented in two places:
+The redaction is implemented in four places:
 
 1. **In the logging pipeline.** Every log line that goes through the Winston logger is run through a redaction step before it is written to the console. This means secrets are redacted even if a third-party library tries to log them.
 2. **In crash dump files.** Crash dump files apply the same best-effort **text-pattern** redaction to captured error messages and stack traces before they are written to disk.
@@ -76,8 +77,48 @@ The redaction is implemented in two places:
    support issues, so every part of it — details, facts, evidence and suggested commands — passes
    through both the property-name and the text-pattern redaction before it is written. *(BSI 5.0.0
    and later.)*
+4. **In the message that refuses a command line.** See
+   [When a command line is refused](#refused-command-line). *(BSI 6.1.0 and later.)*
 
-In both places, the redaction runs on the message text after your code has produced it. It cannot look inside encrypted blobs or pull secrets out of binary attachments.
+In all of these places, the redaction runs on the finished text. It cannot look inside encrypted blobs or pull secrets out of binary attachments.
+
+### When a command line is refused {#refused-command-line}
+
+::: warning Requires BSI 6.1.0 or later
+Earlier versions repeated what was typed, passwords included. See [If an earlier version printed a password](#earlier-version-printed-a-password).
+:::
+
+When Butler Sheet Icons refuses a command line, it says what was wrong and repeats what was typed. It leaves out whatever may be a password:
+
+| What was typed | What the message shows |
+| --- | --- |
+| A refused address, or other value, with a user name and a password in it | `[REDACTED]` in place of the whole value |
+| An option that does not exist, with a value after `=` | The name of the option, and `[REDACTED]` as its value |
+| Words that do not belong to any option | How many there were. The words themselves are not listed. |
+
+The message still names the option, and the environment variable if the value came from one, so you can see which setting to correct:
+
+```
+error: option '--host <host>' value '[REDACTED]' from env 'BSI_QSEOW_CST_HOST' is invalid. Credentials are not part of the host - the logon user and the API user have their own options. Enter the host on its own, for example "sense.example.com".
+```
+
+```
+error: unknown option '--apikye=[REDACTED]'
+```
+
+Words that do not belong to any option are usually the last part of a value that has a space in it and no quotes around it. That value can be a password, so the message says what to look for instead:
+
+```
+error: too many arguments for 'create-sheet-thumbnails'. Expected 0 arguments but got 1. A value with a space in it needs quotes around it.
+```
+
+Other refused values are still shown, because they help you find the mistake. Examples are an address with a path or a port in it, a number that is out of range, and a word that is not one of the accepted ones.
+
+### If an earlier version printed a password {#earlier-version-printed-a-password}
+
+Versions up to and including 6.0.1 could print a password when they refused a command line, for example when `--host` or `--tenanturl` was given an address with a user name and a password in it. Scheduled tasks, build servers and containers usually save what a program prints, so the password can be in a log file that other people can read.
+
+Look at the saved output of runs that stopped at once, with a message that starts with `error: option`, `error: unknown option` or `error: too many arguments`. If there is a password or an API key in it, replace that password or key, and delete the log if you can.
 
 ## What does redacted output look like?
 
@@ -105,7 +146,7 @@ BSI.CORE 2026-06-24 10:30:45 debug: Options: {
 }
 ```
 
-The non-secret properties are preserved as-is so the logs remain useful for troubleshooting. The `tenanturl` is left intact because it is a host name, not a credential. From BSI 5.1.0 a host that arrives with a password embedded in it — `https://user:password@host` — is refused at startup rather than accepted and redacted, so a credential can no longer reach the logs by that route in the first place.
+The non-secret properties are preserved as-is so the logs remain useful for troubleshooting. The `tenanturl` is left intact because it is a host name, not a credential. From BSI 5.1.0 a host that arrives with a password embedded in it — `https://user:password@host` — is refused at startup rather than accepted and redacted. From BSI 6.1.0 the message that refuses it [leaves the address out](#refused-command-line), so a credential can no longer reach the logs by that route in the first place.
 
 ## What if I need to see a redacted value?
 
