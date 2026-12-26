@@ -118,6 +118,7 @@ export default withMermaid({
               text: "Sheet Exclusion",
               link: "/guide/concepts/sheet-exclusion",
             },
+            { text: "Section Access", link: "/guide/concepts/section-access" },
             { text: "Sheet Blurring", link: "/guide/concepts/sheet-blurring" },
             { text: "Sheet Parts", link: "/guide/concepts/sheet-parts" },
             { text: "Dry Runs", link: "/guide/concepts/dry-run" },

@@ -94,7 +94,7 @@ A cached browser has to pass **four** checks before it is used. All four must ho
 
 - **Browser type** — the browser asked for with `--browser`. Every command accepts `chrome` only, and it is the default, so this matters only if you name it explicitly.
 - **Operating system** — the build must be one this machine can actually run. A browser cache only works on the operating system it was downloaded for.
-- **The browser program is present** — the build's folder must still contain the browser itself. A folder left behind by an interrupted download, or by a copy that dropped files, does not count.
+- **The browser program is present and can be started** — the build's folder must still contain the browser itself. A folder left behind by an interrupted download, or by a copy that dropped files, does not count. From BSI 6.1.0, neither does a browser that lost its execute permission in a copy, or one that this account is not allowed to run.
 - **Version** — `--browser-version` is resolved to one specific build, and only a cached browser with exactly that build id is used. If a different build is cached, BSI treats it as no match and downloads the one you asked for.
 
 When a cached browser passes all four, it is used as-is and nothing is downloaded. This is what makes repeat runs fast: the browser is downloaded once and reused on every later run, with no network access needed for the browser itself.
@@ -104,7 +104,7 @@ Use `butler-sheet-icons browser list-installed` to see which browsers are curren
 ::: warning Requires BSI 5.0.0 or later
 The operating system and browser-program checks were added in 5.0.0. Before that, a cache copied from a machine running a different operating system, or one whose browser files were incomplete, was accepted and used — and the run then failed later with an error that pointed at nothing in particular.
 
-If a cached browser is rejected, BSI now says which check it failed and where it looked. The three messages, and what to do about each, are in [Troubleshooting](/guide/troubleshooting#a-cached-browser-was-rejected).
+If a cached browser is rejected, BSI now says which check it failed and where it looked. The messages, and what to do about each, are in [Troubleshooting](/guide/troubleshooting#a-cached-browser-was-rejected).
 :::
 
 ::: tip Version keywords are not wildcards

@@ -340,6 +340,24 @@ Worth knowing about the fields:
 - **`disclaimer`** is carried inside the document as well as printed, so it travels with the report
   if anything reformats it.
 
+### Findings about a browser that cannot be started {#doctor-json-browser-cannot-start}
+
+::: warning Requires BSI 6.1.0 or later
+Earlier versions do not have these three findings.
+:::
+
+A browser that was [copied to the server](/guide/advanced/air-gapped) can be in the cache and still not start. For a script that looks at the findings:
+
+| Finding | Meaning |
+| --- | --- |
+| `BSI-BROWSER-029` | Browsers in the cache have lost their execute permission |
+| `BSI-BROWSER-030` | This account is not allowed to run browsers in the cache |
+| `BSI-BROWSER-031` | The build that is needed is in the cache, but cannot be started |
+
+`BSI-BROWSER-009` (the browser program is missing), `BSI-BROWSER-029` and `BSI-BROWSER-030` are errors only when the build that is needed has the fault, or when it is not known which build is needed. When only another build in the cache has it, they are warnings.
+
+What to do about each is described in [Troubleshooting](/guide/troubleshooting#a-cached-browser-was-rejected).
+
 ### The JSON is redacted before it is written {#doctor-json-redaction}
 
 Because this document is designed to be shared, every part of it — the details, the facts, the

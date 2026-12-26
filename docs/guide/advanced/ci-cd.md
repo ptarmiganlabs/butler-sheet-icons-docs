@@ -135,6 +135,10 @@ BSI saves screenshots and thumbnails to the `img` directory by default (or as sp
 
 In CI, you can upload the `img` directory as a build artifact for review or auditing.
 
+::: warning The directory holds readable pictures of blurred sheets too
+If you [blur sheets](/guide/concepts/sheet-blurring), make sure that only the right people can open the artifact, or upload only the files whose names end with `-blurred.png`.
+:::
+
 ## Network and proxy
 
 If your runners must use a proxy for outbound access (e.g., to download a browser on first run), set standard proxy env vars:

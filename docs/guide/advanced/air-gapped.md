@@ -94,6 +94,20 @@ You need two things:
 - **A connected machine running the same operating system as the server.** For a Windows server, that means a Windows machine. `browser install` only downloads browsers for the machine it is running on, and a browser downloaded on a Mac cannot run on Windows.
 - **The same version of Butler Sheet Icons on both machines.** Each version looks for the one browser build it was tested with, so a browser staged with one version is not the browser another version looks for.
 
+::: warning Stage the browser on the same operating system as the server
+A browser downloaded on one operating system cannot run on another. To stage a browser for a Windows Sense server, run `browser install` on a Windows machine. A browser downloaded on a Mac or on Linux will not work there.
+
+Butler Sheet Icons checks this, and refuses a browser cache from the wrong operating system:
+
+```
+Found 1 cached chrome build(s), but none built for this machine (platform "win64").
+Cached chrome builds are for: mac_arm. A browser cache copied from a machine with a
+different operating system cannot be used.
+```
+
+Two combinations are accepted: a 32-bit Windows build on 64-bit Windows, and an Intel macOS build on Apple Silicon. See [The cache came from a different operating system](/guide/troubleshooting#the-cache-came-from-a-different-operating-system).
+:::
+
 ### 1. On the connected machine: install the browser
 
 Unpack the same release you will use on the server into a folder, for example `C:\butler-sheet-icons`, and run `browser install` from it:
@@ -130,7 +144,7 @@ The build number is an example. Yours depends on your version of Butler Sheet Ic
 
 Copy the whole folder to the server using whatever process your organization has for moving software, and keep `browser-cache` next to the binary.
 
-On Linux and macOS, package it with `tar`, which keeps file permissions. Some zip tools drop the executable bit, and the browser then cannot start.
+On Linux and macOS, package it with `tar`, which keeps file permissions. PowerShell's `Compress-Archive` and several zip tools drop the execute permission, and the browser then cannot start.
 
 ### 3. On the server: check it
 
@@ -174,7 +188,13 @@ To keep the browser cache somewhere else, for example one shared location on the
 | `the cached browsers were built for a different operating system` | Route B: the browser was staged on a machine running another operating system | Stage again from a machine running the server's operating system |
 | `the requested browser build is not in the cache, although other builds are` | Route B: the two machines ran different versions of Butler Sheet Icons, or it was upgraded after staging | Stage again with the version the server runs. See [Upgrading Butler Sheet Icons](#upgrading-butler-sheet-icons). |
 | `no usable browser was found, and taking screenshots would require downloading one over the internet` | Route B: no browser where Butler Sheet Icons looked, usually because `browser-cache` did not end up next to the binary | Move the folder next to the binary, or name it with `--browser-cache-dir` |
-| `the browser could not be started` | On Windows, usually antivirus holding a browser it has not seen before. On Linux or macOS, `EACCES` in the message means the executable bit was lost in the copy. | Exclude the folder from real-time scanning (see [Excluding it from antivirus scanning](/guide/advanced/browser-cache-directory#excluding-it-from-antivirus-scanning)), or copy it again with `tar` |
+| `cached browsers have lost their executable permission` | Route B on Linux or macOS: the browser was copied with a tool that drops file permissions. PowerShell's `Compress-Archive` and several zip tools do. | Run the `chmod -R a+x` command that the report prints, or copy the folder again with `tar`. See [The browser lost its execute permission](/guide/troubleshooting#browser-lost-execute-permission). |
+| `this account is not allowed to run the cached browsers` | Route B on Linux or macOS: the browser may be run by other accounts, but not by the one that runs Butler Sheet Icons. Or the folder is on a disk mounted with the `noexec` option, which stops every program on it. | Give that account permission to read and run the files in the browser cache, or keep the cache on another disk and name it with `--browser-cache-dir`. See [This account is not allowed to run the browser](/guide/troubleshooting#account-may-not-run-browser). |
+| `the browser could not be started` | On Windows, usually antivirus holding a browser it has not seen before. On Linux or macOS, `EACCES` in the message means that this account is not allowed to run the browser named with `--browser-executable-path`. | On Windows, exclude the folder from real-time scanning (see [Excluding it from antivirus scanning](/guide/advanced/browser-cache-directory#excluding-it-from-antivirus-scanning)). On Linux or macOS, give the account permission to run that browser. |
+
+::: warning Requires BSI 6.1.0 or later
+The two rows about a browser that may not be run were added in 6.1.0. Earlier versions report both as `the browser could not be started`, with `EACCES` in the message.
+:::
 
 ::: tip Check it the way the task will run
 Run `browser check` with the same options as the scheduled task, and as the same account if you can. The top of the report shows which account it ran as and from which working directory, which is what explains a check that passes for you and a task that fails.

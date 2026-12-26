@@ -129,12 +129,15 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
       "noIcon": 0
     }
   },
+  "unmatchedSheetSelectors": [],
+  "appOwners": null,
   "apps": [
     {
       "id": "4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f",
       "name": "Sales",
       "outcome": "success",
       "sheetCount": 6,
+      "sectionAccess": false,
       "sheetsUpdated": 5,
       "durationMs": 61234,
       "sheets": [
@@ -166,6 +169,7 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
       "name": "Finance",
       "outcome": "failed",
       "sheetCount": 4,
+      "sectionAccess": false,
       "sheetsUpdated": null,
       "durationMs": null,
       "sheets": []
@@ -192,10 +196,13 @@ An example, for a run over two apps where one failed. It is shortened, and sprea
 | `selection` | How the apps were chosen: how many were named with `--appid` (`named`), how many came from `--qliksensetag` or `--collectionid` (`fromSelector`), how many apps that made in all (`total`), and which tag or collection it was (`selector`). `null` when the run stopped before it had chosen its apps |
 | `counts.apps` | Apps by outcome. `notStarted` counts the apps a stopped run never reached |
 | `counts.sheets` | Sheets by what happened to them: `seen`, `captured`, `blurred`, `excluded`, and for `remove-sheet-icons`, `cleared` and `noIcon` (had no icon to remove) |
+| `unmatchedSheetSelectors` | The [sheet numbers and titles that matched no sheet](/guide/concepts/sheet-blurring#no-matching-sheet) in any app, as a list of `{ "option": "blur-sheet-title", "value": "Salse" }`. An empty list when every value matched a sheet, or none was given. `null` when that is not known, because no app could be checked, and always for `remove-sheet-icons`, which has none of the options. BSI 6.1.0 or later |
+| `appOwners` | `null`, or what happened to the owner of each app. See [Apps that were given a temporary owner](#app-owners). BSI 6.1.0 or later |
 | `apps` | One entry per app the run started on, in the order they were processed |
 | `apps[].outcome` | `success`, `partial`, `failed` or `interrupted` |
 | `apps[].name` | The app's name, or `null` if the app failed before it could be read |
 | `apps[].sheetCount` | Sheets in the app, or `null` if the app failed before they were read |
+| `apps[].sectionAccess` | `true` if the app uses [section access](/guide/concepts/section-access), `false` if not, and `null` when that is not known. Always `null` for `remove-sheet-icons`, which does not ask. BSI 6.1.0 or later |
 | `apps[].sheetsUpdated` | Sheets that were given a new thumbnail, or `null` when not known |
 | `apps[].durationMs` | How long the app took, in milliseconds, or `null` |
 | `apps[].sheets` | What happened to each sheet: its position `n`, its `id` (as in the sheet's address in the browser), its `title`, the `action` (`update`, `blur`, `skip` or `clear`), and for a skipped or blurred sheet the `reason`, which names the option or rule responsible |
@@ -224,6 +231,87 @@ When a run was stopped from outside, `interrupted` says how:
 
 See [Stopping a run part-way through](/guide/concepts/interrupting-a-run) for what a stopped run leaves behind.
 
+### Apps that were given a temporary owner {#app-owners}
+
+::: warning Requires BSI 6.1.0 or later
+In earlier versions, only the log and the summary at the end of it say that an app has been left with the wrong owner.
+:::
+
+With [`--change-app-owner`](/guide/concepts/app-owner-change) on `qseow create-sheet-thumbnails`, Butler Sheet Icons makes the login user the owner of each app while it works on the app, and then gives the app back to its owner. If a run is cut off in the middle of an app, that last step may not happen, and somebody has to do it by hand. `appOwners` says which app that is, and who to give it back to.
+
+It has one entry for each app whose owner Butler Sheet Icons looked up. This one is from a run that was cut off while it worked on the app `Sales`:
+
+```json
+"appOwners": [
+  {
+    "appId": "4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f",
+    "appName": "Sales",
+    "state": "changed",
+    "from": "ACME\\anna",
+    "to": "ACME\\joe",
+    "notGivenBack": [
+      {
+        "id": "5f2a7c31-0d4e-4b6a-9c8f-1e2d3c4b5a69",
+        "name": "Joe's notes",
+        "objectType": "sheet"
+      }
+    ]
+  }
+]
+```
+
+JSON writes a backslash as two, so `"ACME\\anna"` is the user `ACME\anna`.
+
+| Field | What it says |
+| --- | --- |
+| `appId`, `appName` | The app |
+| `state` | What happened to the app's owner. See the next table |
+| `from` | Who owned the app before the run |
+| `to` | The login user, who owns the app while it is processed. `null` in a dry run with `--skip-login`, which cannot know who that is |
+| `notGivenBack` | Objects in the app that belonged to the login user before the run, and that still have to be given back to the login user. An empty list when there are none. `name` is `null` for an object that has no name |
+
+| `state` | What it means |
+| --- | --- |
+| `restored` | The app was given back to its owner |
+| `unchanged` | The login user already owned the app, so nothing was changed |
+| `change-failed` | The owner could not be changed. The app still has its owner, and was not processed |
+| `changed-elsewhere` | Somebody else changed the owner while the app was processed, and Butler Sheet Icons left it that way. `from` is who owned it before |
+| `planned` | A dry run. A real run would change the owner, and then give the app back |
+| `changing`, `changed`, `restore-failed` | **The login user may still own the app.** Give it back, see below |
+| `giving-back`, `give-back-failed` | The app is back with its owner, but **the objects in `notGivenBack` may not be back** with the login user. Give them back, see below |
+
+A run that comes to its end never leaves `changing`, `changed` or `giving-back` behind. You only see them when the run was cut off: by a second Ctrl-C or `stop`, by a shutdown that could not finish, or by a crash.
+
+`appOwners` is `null` when the run did not use `--change-app-owner`, or stopped before it was ready to start on the first app. An app without an entry still has its owner: the run stopped, or the app failed, before anything was changed in it. So the list can also be empty.
+
+#### Finding an app that has to be given back {#finding-an-app-to-give-back}
+
+These commands show the entries that need somebody's attention. They show nothing when all is well:
+
+::: code-group
+
+```powershell [PowerShell]
+$report = Get-Content run-output.jsonl | ConvertFrom-Json | Where-Object type -eq 'run.done'
+
+$report.appOwners | Where-Object state -in 'changing', 'changed', 'restore-failed', 'giving-back', 'give-back-failed'
+```
+
+```bash [Bash]
+jq 'select(.type == "run.done") | .appOwners[]?
+  | select(.state | IN("changing", "changed", "restore-failed", "giving-back", "give-back-failed"))' run-output.jsonl
+```
+
+:::
+
+For each entry, in this order:
+
+1. **Give the app back to `from`.** In the QMC, under **Apps**, edit the app and set **Owner**. When the state is `giving-back` or `give-back-failed`, this has already been done.
+2. **Then give each object in `notGivenBack` to `to`.** In the QMC, under **App objects**, edit the object and set **Owner**.
+
+The order matters. When an app gets a new owner, Qlik Sense moves the previous owner's objects in the app along with it. So giving the app back also moves the login user's own objects, and they have to be given back after that.
+
+If Butler Sheet Icons is killed outright, for example with `kill -9`, there is no report. The log is then the only record of who owned the app; see [If Butler Sheet Icons is killed](/guide/concepts/app-owner-change#if-killed).
+
 ## Progress while the run goes {#progress-while-the-run-goes}
 
 Before the report, a run writes a line each time it moves on, so a program can show progress, or react to one app without waiting for the whole run. The lines come in this order:
@@ -232,9 +320,9 @@ Before the report, a run writes a line each time it moves on, so a program can s
 | --- | --- | --- |
 | `run.start` | Once, when the apps are chosen and before the first one | `tool`, `toolVersion`, `command`, `dryRun`, `selection` (as in the report), and `appIds`, the apps in the order they will be processed |
 | `app.start` | Work on an app begins | `appId`, its position `n`, and `total`, the number of apps in the run |
-| `app.open` | The app is open and its sheets are listed. This can take a while after `app.start` | `appId`, `name`, `sheetCount` |
+| `app.open` | The app is open and its sheets are listed. This can take a while after `app.start` | `appId`, `name`, `sheetCount`, `sectionAccess` |
 | `sheet.done` | A sheet is done (see below) | `appId`, `sheetId`, and the sheet as the report shows it: `n`, `title`, `action`, `reason` |
-| `app.done` | Work on the app has ended, whatever the outcome | `appId`, and the app as the report shows it: `name`, `outcome`, `sheetCount`, `sheetsUpdated`, `durationMs` |
+| `app.done` | Work on the app has ended, whatever the outcome | `appId`, and the app as the report shows it: `name`, `outcome`, `sheetCount`, `sectionAccess`, `sheetsUpdated`, `durationMs` |
 | `run.done` | The run has ended. This is the report | See [What the report contains](#what-the-report-contains) |
 
 Every line also has `schemaVersion` and `time`. The progress lines carry the same values as the report, so the two never disagree.
@@ -244,10 +332,10 @@ A run over one app with two sheets, where the second sheet is excluded, writes t
 ```json
 {"type":"run.start","schemaVersion":1,"time":"2026-12-15T02:00:00.000Z","tool":"butler-sheet-icons","toolVersion":"x.y.z","command":"qseow create-sheet-thumbnails","dryRun":false,"selection":{"named":1,"fromSelector":0,"total":1,"selector":null},"appIds":["4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f"]}
 {"type":"app.start","schemaVersion":1,"time":"2026-12-15T02:00:00.010Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","n":1,"total":1}
-{"type":"app.open","schemaVersion":1,"time":"2026-12-15T02:00:21.400Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","sheetCount":2}
+{"type":"app.open","schemaVersion":1,"time":"2026-12-15T02:00:21.400Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","sheetCount":2,"sectionAccess":false}
 {"type":"sheet.done","schemaVersion":1,"time":"2026-12-15T02:00:24.950Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","sheetId":"b8f6e2a4-6d3c-4f8e-9a1b-2c3d4e5f6a7b","n":1,"title":"Overview","action":"update","reason":null}
 {"type":"sheet.done","schemaVersion":1,"time":"2026-12-15T02:00:25.010Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","sheetId":"e1c4a7d0-1b2c-4d3e-8f90-a1b2c3d4e5f6","n":2,"title":"Drafts","action":"skip","reason":"--exclude-sheet-tag"}
-{"type":"app.done","schemaVersion":1,"time":"2026-12-15T02:00:31.200Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","outcome":"success","sheetCount":2,"sheetsUpdated":1,"durationMs":31190}
+{"type":"app.done","schemaVersion":1,"time":"2026-12-15T02:00:31.200Z","appId":"4d1b26e6-8e0e-47c5-8b9e-4d2a8a2c0e3f","name":"Sales","outcome":"success","sheetCount":2,"sectionAccess":false,"sheetsUpdated":1,"durationMs":31190}
 ```
 
 What a `sheet.done` line means depends on the run:
@@ -307,10 +395,11 @@ Without `--outputformat json` the log goes to standard output, and closing that 
 
 The report says what happened, not how the run was set up. It never contains the API key, passwords, or the contents or paths of certificate files, and the server or tenant address is not one of its fields. The same holds for the progress lines.
 
-Two things in it come from your setup, so check them before you share a report outside your organisation:
+Three things in it come from your setup, so check them before you share a report outside your organisation:
 
 - **`selection.selector`** repeats the tag or collection the apps were chosen by, as you gave it to `--qliksensetag` or `--collectionid`.
 - **`error.message`** is the error as Butler Sheet Icons logged it, and it can name the server, for example `getaddrinfo ENOTFOUND sense.example.com`. Credentials inside a message, such as a password in an address, are replaced by `[REDACTED]`.
+- **`appOwners`** has the names of users in your organisation, for example `ACME\anna`, and the names of apps and objects.
 
 ## Keeping a program working across versions {#keeping-a-program-working-across-versions}
 
@@ -322,6 +411,7 @@ To keep a program working across upgrades:
 - **Skip lines whose `type` you do not know.** New kinds of progress line may appear in any release. The report is always the line whose `type` is `run.done`.
 - **Expect an `action` you do not know.** A sheet's `action` may gain new values, for example for a sheet that could not be done.
 - **Treat an `outcome` you do not know as "not a success".**
+- **Treat a `state` in `appOwners` that you do not know as something to look into.**
 - **Check `schemaVersion`**, and stop with a clear message if it is higher than the version your program was written for.
 - **Take the exit code from `exitCode`** in the report, or from the process. They are always the same.
 
