@@ -470,13 +470,47 @@ If using non-standard ports:
 --port 8443                       # Custom web port
 ```
 
-### SSL/TLS Configuration
+### SSL/TLS Configuration {#certificate-check}
 
-For development/testing environments:
+`--rejectUnauthorized` decides what happens when Butler Sheet Icons can't verify the certificate of the Qlik Sense server:
 
 ```bash
---rejectUnauthorized false       # Accept self-signed certificates
+--rejectUnauthorized false       # Connect anyway. This is the default
+--rejectUnauthorized true        # Refuse to connect
 ```
+
+It covers the connections that Butler Sheet Icons makes itself: to the Qlik Sense engine (port 4747), the repository service (port 4242) and the proxy API (port 4243). The browser that opens the sheets is not affected.
+
+::: warning Requires BSI 6.2.0 or later for the repository service
+In earlier versions, `--rejectUnauthorized true` does not cover the repository service. That is where Butler Sheet Icons looks up apps and tags, uploads the thumbnails and changes the owner of an app.
+
+If your runs already use `--rejectUnauthorized true` and work, there is nothing to change: the engine and the repository service use the same server certificate.
+:::
+
+#### Trust the certificate that Qlik Sense made itself {#trust-qlik-sense-certificate}
+
+A standard installation of Qlik Sense issues its own certificates, and other computers don't know that issuer. With `--rejectUnauthorized true`, the run then stops with a message such as this one:
+
+```
+error: QSEOW CONTENT LIBRARY 1: QRS request error:Error: unable to verify the first certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+```
+
+The advice at the end of that message is for people who start Node.js themselves. With Butler Sheet Icons, tell it to trust the issuer instead. When you export the certificates from the QMC in the PEM format, the issuer's certificate is in the file `root.pem`. Point the environment variable `NODE_EXTRA_CA_CERTS` to that file before you start Butler Sheet Icons:
+
+::: code-group
+
+```powershell [PowerShell]
+$env:NODE_EXTRA_CA_CERTS = "C:\certs\root.pem"
+```
+
+```bash [Bash]
+export NODE_EXTRA_CA_CERTS=/certs/root.pem
+```
+
+:::
+
+- It has to be a real environment variable. A line in a `.env` file has no effect, because that file is read too late.
+- The value of `--host` has to be a name that is in the server's certificate.
 
 ## QSEoW Version Specification
 
