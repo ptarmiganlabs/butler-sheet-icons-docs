@@ -11,8 +11,35 @@ The easiest and most common way to use Butler Sheet Icons is with the pre-built 
 Visit the [GitHub releases page](https://github.com/ptarmiganlabs/butler-sheet-icons/releases/latest) and download the appropriate binary for your platform:
 
 - **Windows**: `butler-sheet-icons-<version>-win.zip`
-- **macOS**: `butler-sheet-icons-<version>-arm64-macos.zip` (Apple Silicon, M1/M2/M3/M4), `butler-sheet-icons-<version>-macos.zip` (Intel)
+- **macOS**: `butler-sheet-icons-<version>-macos-arm64.zip` (Apple Silicon). There is no download for Macs with an Intel processor: use the [Docker image](/guide/advanced/docker) there, or run from source as described further down
 - **Linux**: `butler-sheet-icons-<version>-linux.zip`
+
+### What is in a download {#what-is-in-a-download}
+
+::: warning Requires BSI 6.2.0 or later
+The zip files of earlier versions hold only the program.
+:::
+
+Each zip file holds two files:
+
+| File | What it is |
+| --- | --- |
+| `butler-sheet-icons.exe` (Windows), `butler-sheet-icons` (macOS, Linux) | The program |
+| `THIRD-PARTY-NOTICES.txt` | The licences of Butler Sheet Icons and of the open-source software it is built with |
+
+In the macOS zip file, both are in a folder called `butler-sheet-icons`. In the other two, they are at the top.
+
+Butler Sheet Icons is free and open source, under the MIT licence. It is built with other open-source software: Node.js, and close to 200 smaller packages. Most of their licences ask for their text to come along with every copy of the software, and that is what the text file does. It also helps if your organisation reviews the software it installs:
+
+- The list at the top names every package, with its version and its licence.
+- The full text of each licence follows below the list.
+- The file is made together with the program, so it describes exactly the version you downloaded.
+
+The browser that Butler Sheet Icons uses to take the pictures is not in the download, so it is not in the list either.
+
+**There is nothing you need to do.** The program does not read the file, and works without it. A script that unpacks the zip file finds one more file in it, while the program has the same name and the same place as before. If you pass the program on to somebody else, pass the text file on with it.
+
+The Docker image has its own licence information: see [Where to find the licence information](/guide/advanced/docker#where-to-find-the-licence-information).
 
 ### Platform-Specific Notes
 
@@ -28,12 +55,12 @@ See [Windows code signing](/reference/security#windows-code-signing) for how to 
 
 - The binary is notarized by Apple's standard process
 - macOS may show a warning on first run - allow it in System Preferences
-- Works on both Intel and Apple Silicon Macs
+- Works on Macs with Apple Silicon
 
 #### Linux
 
 - Compatible with most Linux distributions
-- May require setting executable permissions: `chmod +x butler-sheet-icons-linux`
+- May require setting executable permissions: `chmod +x butler-sheet-icons`
 - No additional dependencies required
 
 ### Verification
@@ -42,13 +69,10 @@ After downloading, verify the binary works:
 
 ```bash
 # Windows
-.\butler-sheet-icons-win.exe --version
+.\butler-sheet-icons.exe --version
 
-# macOS
-./butler-sheet-icons-macos --version
-
-# Linux
-./butler-sheet-icons-linux --version
+# macOS and Linux
+./butler-sheet-icons --version
 ```
 
 ## 🐳 Docker Container
@@ -222,10 +246,10 @@ butler-sheet-icons browser install --browser chrome
 
 ```bash
 # Make sure it's executable (Linux/macOS)
-chmod +x butler-sheet-icons-linux
+chmod +x butler-sheet-icons
 
 # Check if it's in your PATH or use full path
-./butler-sheet-icons-linux --version
+./butler-sheet-icons --version
 ```
 
 #### Security Warnings

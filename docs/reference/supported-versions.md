@@ -180,8 +180,8 @@ butler-sheet-icons browser install --browser chrome
 | ----------- | --------------------------- | ------------------ | ---------------------------- |
 | **Windows** | x64                         | ✅ Fully Supported | Signed binaries, Windows 10+ |
 | **Windows** | ARM64                       | ⚠️ Limited         | Via Node.js source only      |
-| **macOS**   | Intel x64                   | ✅ Fully Supported | Notarized binaries           |
-| **macOS**   | Apple Silicon (M1/M2/M3/M4) | ⚠️ Coming          | Via Node.js source only      |
+| **macOS**   | Apple Silicon               | ✅ Fully Supported | Notarized binaries           |
+| **macOS**   | Intel x64                   | ⚠️ Limited         | Via Node.js source only      |
 | **Linux**   | x64                         | ✅ Fully Supported | Most distributions           |
 | **Linux**   | ARM64                       | ⚠️ Limited         | Via Node.js source only      |
 

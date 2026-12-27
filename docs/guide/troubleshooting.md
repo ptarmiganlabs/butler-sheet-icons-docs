@@ -452,6 +452,16 @@ QRS returned an unusable response for "app/full": expected a list, got string
 
 The quoted part is the QRS path that was asked for, in the same way as the Cloud paths above.
 
+If what came back is a web page, such as the login page of a proxy on the way, the message shows how that page starts instead:
+
+```
+QRS returned an unusable response for "/contentlibrary?filter=(name%20eq%20'Butler%20sheet%20thumbnails')": expected JSON, got "<html> <head><title>Sign in</title></head> <body>…"
+```
+
+::: warning Requires BSI 6.2.0 or later
+Earlier versions stopped with a fatal error and a [crash dump](/guide/advanced/crash-dumps) when the repository service's answer was a web page.
+:::
+
 ### `Skipping collection item … as it claims to be an app but carries no app id`
 
 An entry in an otherwise valid list claims to be an app but carries no app id. It is skipped with a warning and the other apps in the list are processed as normal:
@@ -729,6 +739,8 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
    # Re-export certificates from QMC if needed
    # Ensure certificates haven't expired
    ```
+
+   If the error says `unable to verify the first certificate`, the run uses `--rejectUnauthorized true` and does not know who issued the server's certificate. See [Trust the certificate that Qlik Sense made itself](/guide/configuration/qseow#trust-qlik-sense-certificate).
 
 2. **User Directory Issues**:
 
@@ -2313,7 +2325,7 @@ Open the sheet in Qlik Sense. If it scrolls vertically, it is extended. In edit 
 
 2. **Put the content that identifies the sheet near the top**, if the sheet has to stay extended. A thumbnail only needs to help users recognise the sheet.
 
-**What does not help:** a larger sheet part. On Qlik Sense Enterprise on Windows, every `--includesheetpart` value ends at the same point on the sheet. The higher values only add the sheet title, or Qlik Sense's menu and toolbar, around the same content.
+**What does not help:** a larger sheet part. On Qlik Sense Enterprise on Windows, every `--includesheetpart` value ends at the same point on the sheet. The higher values only add the sheet title, the selection bar and the menu bar above the same content.
 
 See [What fits in a thumbnail](/guide/concepts/sheet-parts#what-fits-in-a-thumbnail) for how much of an extended sheet each thumbnail shows.
 
@@ -2364,6 +2376,7 @@ If the missing content is at the bottom of the sheet, see [The thumbnail shows o
    ```bash
    --includesheetpart 1    # Just sheet content
    --includesheetpart 2    # Include sheet title
+   --includesheetpart 3    # Include sheet title and selection bar (not on Qlik Sense Cloud)
    --includesheetpart 4    # Full page
    ```
 
@@ -2522,10 +2535,10 @@ cd C:\BSI
 sudo spctl --master-disable
 
 # Fix permissions
-chmod +x butler-sheet-icons-macos
+chmod +x butler-sheet-icons
 
 # Clear quarantine flag
-xattr -d com.apple.quarantine butler-sheet-icons-macos
+xattr -d com.apple.quarantine butler-sheet-icons
 ```
 
 ### Linux Issues
@@ -2544,7 +2557,7 @@ sudo apt-get update
 sudo apt-get install -y libnss3 libatk-bridge2.0-0 libgtk-3-0
 
 # Fix permissions
-chmod +x butler-sheet-icons-linux
+chmod +x butler-sheet-icons
 
 # For headless servers
 export DISPLAY=:99

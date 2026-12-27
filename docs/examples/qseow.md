@@ -717,6 +717,8 @@ Remove from all apps with a tag:
 
 :::
 
+`false` is the default. To have the certificate checked instead, see [Trust the certificate that Qlik Sense made itself](/guide/configuration/qseow#trust-qlik-sense-certificate).
+
 ## Common Error Scenarios
 
 ### Certificate Issues

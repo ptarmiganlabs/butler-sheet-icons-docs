@@ -32,7 +32,7 @@ Available in QS Cloud and QSEoW:
 - `--blur-sheet-title <titles...>`
   Blur by exact sheet title. Titles with spaces must be quoted.
 - `--blur-sheet-status <status...>`
-  Blur by status. Valid values: `public`, `published`.
+  Blur by status. Valid values: `public`, `published`. In QS Cloud, see [which sheets each status blurs](#blur-by-status-cloud).
 
 QSEoW only:
 
@@ -43,6 +43,23 @@ QSEoW only:
 In earlier versions `--blur-sheet-number` blurred sheets you had not selected — only the last number you listed was used, and it was matched as a text fragment rather than as a whole sheet number. `--blur-sheet-number 12` also blurred sheets 1 and 2.
 
 `--blur-sheet-title`, `--blur-sheet-status` and `--blur-sheet-tag` were not affected. See [Listing several sheet numbers](/guide/concepts/sheet-exclusion#listing-several-sheet-numbers) for the full description, and [Sheets you did not select were skipped or blurred](/guide/troubleshooting#sheets-you-did-not-select-were-skipped-or-blurred) for what to check and re-run.
+:::
+
+### Blurring by status in QS Cloud {#blur-by-status-cloud}
+
+Which sheets `--blur-sheet-status` blurs depends on whether the app is published:
+
+| The app is    | `public` blurs                        | `published` blurs                                       |
+| ------------- | ------------------------------------- | ------------------------------------------------------- |
+| Not published | The public sheets                     | The public sheets                                       |
+| Published     | The sheets the app was published with | The sheets that users have added since, and made public |
+
+Private sheets are blurred by neither. Use `--blur-sheet-number` or `--blur-sheet-title` for them.
+
+::: warning `public` blurred nothing in apps that aren't published before BSI 6.2.0
+In a QS Cloud app that isn't published, `--blur-sheet-status public` blurred no sheet. The public sheets got thumbnails that can be read, and the run did not say so. Published apps, the other `--blur-sheet-...` options and `--exclude-sheet-status` were not affected, and neither was QSEoW.
+
+**If you use this option for such apps, upgrade and run Butler Sheet Icons again with the same options.** The run gives the public sheets blurred thumbnails, and removes their readable ones from the app. Add `--dry-run` first to see which sheets will be blurred.
 :::
 
 ## Blur intensity

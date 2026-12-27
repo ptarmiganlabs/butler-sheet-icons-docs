@@ -29,7 +29,7 @@ This distinction matters if someone in your organization has to approve the imag
 
 When you run Butler Sheet Icons **outside** Docker — as a pre-built binary — it downloads Chrome for Testing onto your own machine the first time it needs a browser. That is a download you perform, not something Butler Sheet Icons redistributes, which is why the two situations are handled differently.
 
-### Where to find the licence information
+### Where to find the licence information {#where-to-find-the-licence-information}
 
 ::: warning Requires BSI 4.1.0 or later
 The `/nodeapp/licenses/` directory described below does not exist in earlier images, and earlier images also stripped most licence files out of `node_modules` to save space. On a 4.0.0 image the `find` command below returns 23 results; from 4.1.0 it returns 162.
@@ -37,7 +37,7 @@ The `/nodeapp/licenses/` directory described below does not exist in earlier ima
 The Chromium credits page and the Alpine package database are present in older images too.
 :::
 
-Every licence that applies to the image is inside the image, so a review can be completed without searching the internet for any of it.
+Every licence that applies to the image is inside the image, so a review can be completed without searching the internet for any of it. For the stand-alone downloads, see [What is in a download](/guide/installation#what-is-in-a-download).
 
 Start with the notice file, which lists each component and where its licence and source can be found:
 

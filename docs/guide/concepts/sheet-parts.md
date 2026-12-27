@@ -8,24 +8,38 @@ This applies to both Qlik Sense Cloud and Qlik Sense Enterprise on Windows (QSEo
 
 - `1` — Main sheet content only (no sheet title, no selection bar)
 - `2` — Sheet content + the sheet title
-- `3` — Sheet content + title + the current selections bar
-- `4` — Full page, including the top menu/toolbar
+- `3` — Sheet content + title + the selection bar (Qlik Sense Enterprise on Windows only)
+- `4` — Full page, including the menu bar at the top
 
 Default: `1` (content only).
 
-![Sheet Parts Example](/images/sheet-parts-example.png "Different sheet parts that can be captured")
+![A Qlik Sense sheet with four brackets. Bracket 1 covers the objects, 2 also the sheet title, 3 also the row with the selection bar, and 4 the whole page.](/images/sheet-parts-example.png "What each value of --includesheetpart captures")
+
+The example is from Qlik Sense Enterprise on Windows, May 2026.
 
 ## When to use each option
 
 - Pick `1` when the visual content should dominate, and titles/selections would distract.
 - Pick `2` when the sheet title adds useful context to the thumbnail.
-- Pick `3` to include the current selections bar, helpful in demos and tutorials.
+- Pick `3` to include the selection bar too. See [The selection bar](#selection-bar).
 - Pick `4` for a complete page view, useful for documentation or audits.
 
-Notes:
+Every thumbnail is 3:2, the shape Qlik Sense displays it in, and an extended sheet shows only its top part. See [What fits in a thumbnail](#what-fits-in-a-thumbnail).
 
-- If there are no active selections, the selection bar (part of option `3`) may not be visible.
-- Every thumbnail is 3:2, the shape Qlik Sense displays it in, and an extended sheet shows only its top part. See [What fits in a thumbnail](#what-fits-in-a-thumbnail).
+## The selection bar: value `3` {#selection-bar}
+
+::: warning Requires BSI 6.2.0 or later on newer releases of Qlik Sense
+In earlier versions, `3` gives the same thumbnail as `2` on newer releases of Qlik Sense Enterprise on Windows: the selection bar is missing, and the run does not say so. Qlik has moved the selection bar to another place on the page. This is confirmed for Qlik Sense May 2026. Which release it started with is not known.
+
+In older releases of Qlik Sense, where the selection bar is still in its old place, `3` works in earlier versions of Butler Sheet Icons too.
+:::
+
+With `3`, the thumbnail shows everything below the menu bar at the top of the page: the selection bar, the sheet title and the objects.
+
+- **The bar is there even when nothing is selected.** It then says "No selections applied". Butler Sheet Icons makes no selections itself, so that is what the thumbnails normally show.
+- **In May 2026, the bar shares its row with some buttons:** **Assets**, **Sheets**, **Bookmarks** and **Insight Advisor** to the left, and a button to edit or duplicate the sheet to the right. They are in the thumbnail too.
+
+**Do you already use `3`?** After an upgrade to BSI 6.2.0, the thumbnails can look different after the next run: they have one more row at the top, and the sheet itself is a little smaller. If you prefer them as they were, use `2`.
 
 ## What fits in a thumbnail {#what-fits-in-a-thumbnail}
 
@@ -33,7 +47,7 @@ Butler Sheet Icons opens each sheet in a browser window **1230 pixels wide**. Th
 
 `--includesheetpart` chooses which part of that window becomes the thumbnail. Value `4` is the whole page, and the lower values are smaller areas inside it. With the default, `1`, the thumbnail shows the sheet's objects as they appear on screen. Anything a user would have to scroll down to see is not in it.
 
-On Qlik Sense Enterprise on Windows, a higher value never shows more of the sheet itself: Qlik Sense always fits the sheet to the space it has, so every value ends at the same point on the sheet. What a higher value adds is Qlik Sense's own elements around the sheet: `2` adds the sheet title, and `4` also adds the menu and toolbar at the top of the page.
+On Qlik Sense Enterprise on Windows, a higher value never shows more of the sheet itself: Qlik Sense always fits the sheet to the space it has, so every value ends at the same point on the sheet. What a higher value adds is Qlik Sense's own elements around the sheet: `2` adds the sheet title, `3` also the [selection bar](#selection-bar), and `4` also the menu bar at the top of the page.
 
 Images are not resized. The capture is uploaded at the size it was taken, and Qlik Sense scales it down when it displays it.
 
