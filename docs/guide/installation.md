@@ -11,7 +11,7 @@ The easiest and most common way to use Butler Sheet Icons is with the pre-built 
 Visit the [GitHub releases page](https://github.com/ptarmiganlabs/butler-sheet-icons/releases/latest) and download the appropriate binary for your platform:
 
 - **Windows**: `butler-sheet-icons-<version>-win.zip`
-- **macOS**: `butler-sheet-icons-<version>-arm64-macos.zip` (Apple Silicon, M1/M2/M3/M4), `butler-sheet-icons-<version>-macos.zip` (Intel)
+- **macOS**: `butler-sheet-icons-<version>-macos-arm64.zip` (Apple Silicon). There is no download for Macs with an Intel processor: use the [Docker image](/guide/advanced/docker) there, or run from source as described further down
 - **Linux**: `butler-sheet-icons-<version>-linux.zip`
 
 ### Platform-Specific Notes
@@ -28,12 +28,12 @@ See [Windows code signing](/reference/security#windows-code-signing) for how to 
 
 - The binary is notarized by Apple's standard process
 - macOS may show a warning on first run - allow it in System Preferences
-- Works on both Intel and Apple Silicon Macs
+- Works on Macs with Apple Silicon
 
 #### Linux
 
 - Compatible with most Linux distributions
-- May require setting executable permissions: `chmod +x butler-sheet-icons-linux`
+- May require setting executable permissions: `chmod +x butler-sheet-icons`
 - No additional dependencies required
 
 ### Verification
@@ -42,13 +42,10 @@ After downloading, verify the binary works:
 
 ```bash
 # Windows
-.\butler-sheet-icons-win.exe --version
+.\butler-sheet-icons.exe --version
 
-# macOS
-./butler-sheet-icons-macos --version
-
-# Linux
-./butler-sheet-icons-linux --version
+# macOS and Linux
+./butler-sheet-icons --version
 ```
 
 ## 🐳 Docker Container
@@ -222,10 +219,10 @@ butler-sheet-icons browser install --browser chrome
 
 ```bash
 # Make sure it's executable (Linux/macOS)
-chmod +x butler-sheet-icons-linux
+chmod +x butler-sheet-icons
 
 # Check if it's in your PATH or use full path
-./butler-sheet-icons-linux --version
+./butler-sheet-icons --version
 ```
 
 #### Security Warnings

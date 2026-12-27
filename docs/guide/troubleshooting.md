@@ -2535,10 +2535,10 @@ cd C:\BSI
 sudo spctl --master-disable
 
 # Fix permissions
-chmod +x butler-sheet-icons-macos
+chmod +x butler-sheet-icons
 
 # Clear quarantine flag
-xattr -d com.apple.quarantine butler-sheet-icons-macos
+xattr -d com.apple.quarantine butler-sheet-icons
 ```
 
 ### Linux Issues
@@ -2557,7 +2557,7 @@ sudo apt-get update
 sudo apt-get install -y libnss3 libatk-bridge2.0-0 libgtk-3-0
 
 # Fix permissions
-chmod +x butler-sheet-icons-linux
+chmod +x butler-sheet-icons
 
 # For headless servers
 export DISPLAY=:99
