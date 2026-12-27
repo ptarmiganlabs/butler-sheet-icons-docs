@@ -358,7 +358,7 @@ Update apps in a collection with advanced sheet filtering and blurring:
   --exclude-sheet-title "Introduction" "Help" "About" \
   --exclude-sheet-status published \
   --blur-sheet-title "Financial Data" "Sensitive Info" \
-  --blur-sheet-status private \
+  --blur-sheet-status public \
   --blur-factor 8 \
   --includesheetpart 2 \
   --pagewait 7 \
@@ -376,7 +376,7 @@ Update apps in a collection with advanced sheet filtering and blurring:
   --exclude-sheet-title "Introduction" "Help" "About" `
   --exclude-sheet-status published `
   --blur-sheet-title "Financial Data" "Sensitive Info" `
-  --blur-sheet-status private `
+  --blur-sheet-status public `
   --blur-factor 8 `
   --includesheetpart 2 `
   --pagewait 7 `
@@ -392,7 +392,7 @@ This command will:
 - Skip sheets named "Introduction", "Help", or "About"
 - Skip all published sheets
 - Blur sheets named "Financial Data" or "Sensitive Info"
-- Blur all private sheets
+- Blur all public sheets
 - Use blur factor 8 (medium blur)
 - Include sheet content and title in thumbnails
 - Wait 7 seconds for each sheet to load
