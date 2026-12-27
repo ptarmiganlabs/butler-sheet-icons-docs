@@ -452,6 +452,16 @@ QRS returned an unusable response for "app/full": expected a list, got string
 
 The quoted part is the QRS path that was asked for, in the same way as the Cloud paths above.
 
+If what came back is a web page, such as the login page of a proxy on the way, the message shows how that page starts instead:
+
+```
+QRS returned an unusable response for "/contentlibrary?filter=(name%20eq%20'Butler%20sheet%20thumbnails')": expected JSON, got "<html> <head><title>Sign in</title></head> <body>…"
+```
+
+::: warning Requires BSI 6.2.0 or later
+Earlier versions stopped with a fatal error and a [crash dump](/guide/advanced/crash-dumps) when the repository service's answer was a web page.
+:::
+
 ### `Skipping collection item … as it claims to be an app but carries no app id`
 
 An entry in an otherwise valid list claims to be an app but carries no app id. It is skipped with a warning and the other apps in the list are processed as normal:
@@ -729,6 +739,8 @@ Before 5.0.0 the logout only ran when a run succeeded, so a run that failed part
    # Re-export certificates from QMC if needed
    # Ensure certificates haven't expired
    ```
+
+   If the error says `unable to verify the first certificate`, the run uses `--rejectUnauthorized true` and does not know who issued the server's certificate. See [Trust the certificate that Qlik Sense made itself](/guide/configuration/qseow#trust-qlik-sense-certificate).
 
 2. **User Directory Issues**:
 
