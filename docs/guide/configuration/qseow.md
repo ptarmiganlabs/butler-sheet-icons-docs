@@ -520,6 +520,8 @@ Before you remove `--sense-version` from a script, make sure that it runs BSI 6.
 
 A release you name with `--sense-version`, or with `BSI_QSEOW_CST_SENSE_VERSION`, is used as it is. See [Version selection](/reference/supported-versions#version-selection) for how the release is found, what it is used for, and when to name one.
 
+Each release is supported for 24 months, the same as Qlik does. A run against an older one still works, but gives a warning from BSI 6.4.0. See [How long a release is supported](/reference/supported-versions#support-window).
+
 ::: tip Command alias
 You can use either `create-sheet-thumbnails` or `create-sheet-icons` with QSEoW — they are equivalent.
 :::

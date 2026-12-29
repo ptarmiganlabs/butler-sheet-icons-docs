@@ -4,32 +4,57 @@ Butler Sheet Icons is regularly tested against various versions of Qlik Sense to
 
 ## Qlik Sense Enterprise on Windows (QSEoW)
 
-Butler Sheet Icons supports many QSEoW versions. From BSI 6.3.0 it asks the server which one it runs, so you normally don't have to say.
+Butler Sheet Icons supports a QSEoW release for [24 months](#support-window), the same as Qlik does. From BSI 6.3.0 it asks the server which release it runs, so you normally don't have to say.
 
-::: tip Two different questions
+::: tip Three different questions
+**How long a release is supported** is decided by its age. See [How long a release is supported](#support-window).
+
 **Which values are accepted** is decided by the code, and the complete list is in the `--sense-version` row of the [QSEoW command reference](/reference/qseow#options) — that table is generated from the command definitions, so it cannot fall behind.
 
-**Which versions have been tested** is what the table below records. A value can be accepted without having a test date here.
+**Which versions have been tested** is what the table below records. A value can be accepted without having a test date here, and a release that is past its support is still accepted until a new major version takes it out.
 :::
 
-### Currently Supported Versions
+### How long a release is supported {#support-window}
 
-| QSEoW Version    | BSI Version | Last Tested | Command Parameter              | Status            |
-| ---------------- | ----------- | ----------- | ------------------------------ | ----------------- |
-| 2026-Nov         | 5.5.2       | 2026-Dec-16 | `--sense-version 2026-Nov`     | ✅ Supported      |
-| 2026-May patch 3 | 6.2.0       | 2026-Dec-27 | `--sense-version 2026-May`     | ✅ Supported      |
-| 2025-Nov IR      | 3.9.0       | 2025-Nov-24 | `--sense-version 2025-Nov`     | ✅ Supported      |
-| 2025-May IR      | 3.9.0       | 2025-Nov-22 | `--sense-version 2025-May`     | ✅ Supported      |
-| 2024-Nov IR      | 3.8.0       | 2025-Jan-6  | `--sense-version 2024-Nov`     | ✅ Supported      |
-| 2024-May IR      | 3.8.0       | 2024-Dec-6  | `--sense-version 2024-May`     | ✅ Supported      |
-| 2024-Feb IR      | —           | —           | `--sense-version 2024-Feb`     | ✅ Accepted       |
-| 2023-Nov patch 3 | 3.6.4       | 2024-Nov-6  | `--sense-version 2023-Nov`     | ✅ Supported      |
-| 2023-Aug patch 3 | 3.6.0       | 2024-Jan-4  | `--sense-version 2023-Aug`     | ✅ Supported      |
-| 2023-May patch 6 | 3.5.0       | 2023-Oct-6  | `--sense-version 2023-May`     | ✅ Supported      |
-| 2023-Feb IR      | 3.4.0       | 2023-Jul-24 | `--sense-version 2023-Feb`     | ✅ Supported      |
-| 2022-Nov patch 2 | 3.2.0       | 2023-Jan-3  | `--sense-version 2022-Nov`     | ✅ Supported      |
-| 2022-Aug patch 5 | 3.1.0       | 2023-Jan-2  | `--sense-version pre-2022-Nov` | ⚠️ Legacy Support |
-| 2022-May IR      | 3.0.0       | 2022-Sep-30 | `--sense-version pre-2022-Nov` | ⚠️ Legacy Support |
+Butler Sheet Icons supports a Qlik Sense release for **24 months** after it came out. That is as long as Qlik supports it, and there is no extra time after that. The dates are in [the table below](#supported-releases).
+
+When the 24 months have passed:
+
+1. **First, Butler Sheet Icons warns.** Everything works as before: the same options are accepted, and thumbnails are created as usual. Each run gives one [warning](/guide/troubleshooting#sense-release-past-support) in the log.
+2. **Later, a new major version stops accepting the release.** A major version is one where the first number changes. The release notes say which Qlik Sense releases are affected.
+
+So before you upgrade Butler Sheet Icons to a new major version, check that your Qlik Sense release is still supported. If it isn't, upgrade Qlik Sense first, or stay on the version of Butler Sheet Icons you have.
+
+::: warning The warning requires BSI 6.4.0 or later
+Earlier versions don't say when a Qlik Sense release is past its support.
+:::
+
+The list changes like this:
+
+- **A new Qlik Sense release** is added in an update of Butler Sheet Icons, together with the date its support ends.
+- **A release gets too old** on its date, without any update. Butler Sheet Icons compares the date with the clock of the computer it runs on, so a version you downloaded a year ago starts to warn on the right day.
+- **A release is taken out** only in a new major version.
+
+### Releases, support and tests {#supported-releases}
+
+| QSEoW Version    | Supported through | Last Tested | With BSI Version | Command Parameter              |
+| ---------------- | ----------------- | ----------- | ---------------- | ------------------------------ |
+| 2026-Nov         | 17 November 2028  | 2026-Dec-16 | 5.5.2            | `--sense-version 2026-Nov`     |
+| 2026-May patch 3 | 19 May 2028       | 2026-Dec-27 | 6.2.0            | `--sense-version 2026-May`     |
+| 2025-Nov IR      | 5 November 2027   | 2025-Nov-24 | 3.9.0            | `--sense-version 2025-Nov`     |
+| 2025-May IR      | 7 May 2027        | 2025-Nov-22 | 3.9.0            | `--sense-version 2025-May`     |
+| 2024-Nov IR      | 26 November 2026  | 2025-Jan-6  | 3.8.0            | `--sense-version 2024-Nov`     |
+| 2024-May IR      | 14 May 2026       | 2024-Dec-6  | 3.8.0            | `--sense-version 2024-May`     |
+| 2024-Feb IR      | 13 February 2026  | —           | —                | `--sense-version 2024-Feb`     |
+| 2023-Nov patch 3 | 14 November 2025  | 2024-Nov-6  | 3.6.4            | `--sense-version 2023-Nov`     |
+| 2023-Aug patch 3 | 29 August 2025    | 2024-Jan-4  | 3.6.0            | `--sense-version 2023-Aug`     |
+| 2023-May patch 6 | 16 May 2025       | 2023-Oct-6  | 3.5.0            | `--sense-version 2023-May`     |
+| 2023-Feb IR      | 16 February 2025  | 2023-Jul-24 | 3.4.0            | `--sense-version 2023-Feb`     |
+| 2022-Nov patch 2 | 8 November 2024   | 2023-Jan-3  | 3.2.0            | `--sense-version 2022-Nov`     |
+| 2022-Aug patch 5 | 23 August 2024    | 2023-Jan-2  | 3.1.0            | `--sense-version pre-2022-Nov` |
+| 2022-May IR      | Ended earlier     | 2022-Sep-30 | 3.0.0            | `--sense-version pre-2022-Nov` |
+
+The dates follow Qlik's own [product lifecycle page](https://community.qlik.com/t5/Product-Lifecycle/Qlik-Sense-Enterprise-on-Windows-Product-Lifecycle/ta-p/1826335). Where it has no date for a release yet, the date is 24 months after the release came out.
 
 The value `2026-Nov` is accepted from BSI 6.3.0. Earlier versions have been used against November 2026 too, without it.
 
@@ -77,7 +102,7 @@ butler-sheet-icons qseow create-sheet-thumbnails \
   # ... other options
 ```
 
-If you name a release, remember to change it when you upgrade Qlik Sense.
+If you name a release, remember to change it when you upgrade Qlik Sense. The server isn't asked then, so an old name that is left behind can also give a [warning that the release is past its support](/guide/troubleshooting#sense-release-past-support).
 
 ### What the version is used for
 
@@ -316,7 +341,7 @@ Butler Sheet Icons is actively maintained to support:
 
 **Support Policy:**
 
-- Latest 3 major QSEoW releases fully supported
+- Each QSEoW release supported for [24 months](#support-window), the same as Qlik does
 - Current Qlik Sense Cloud always supported
 - Security updates for all supported versions
-- Legacy versions supported on best-effort basis
+- Older QSEoW releases keep working, with a warning, until a new major version takes them out
