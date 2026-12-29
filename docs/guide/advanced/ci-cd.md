@@ -21,7 +21,6 @@ Depending on target platform:
 - QSEoW (client-managed):
   - Exported certificates (`client.pem`, `client_key.pem`).
   - Content library exists (default is “Butler sheet thumbnails” unless overridden).
-  - Specify the Sense version with `--sense-version` (mandatory in BSI 3.x).
 
 General:
 
@@ -67,8 +66,7 @@ docker run -it --name butler-sheet-icons \
 		--secure true \
 		--imagedir ./img \
 		--includesheetpart 2 \
-		--headless true \
-		--sense-version 2024-May
+		--headless true
 ```
 
 Notes:
@@ -278,7 +276,7 @@ These change only in a major version:
 - **Environment variable names.** That covers the variable that goes with each option, such as `BSI_QSEOW_CST_HOST` for `--host`, and the other `BSI_` variables on the [Environment variables](/guide/concepts/environment-variables) and [Crash dumps](/guide/advanced/crash-dumps) pages, such as `BSI_OUTPUT` and `BSI_CRASH_DUMP_DIR`. It also covers four variables that other tools define and Butler Sheet Icons honours: `NO_COLOR` and `FORCE_COLOR` for [colour in the log](/guide/concepts/environment-variables#output-and-interaction), `PUPPETEER_EXECUTABLE_PATH` for [the browser to use](/guide/concepts/browser-detection-and-environment-variables), and `PUPPETEER_CACHE_DIR` for [where downloaded browsers are kept](/guide/advanced/browser-cache-directory).
 - **The values an option accepts.** A value is removed only in a major version. A new value, such as a newly supported Qlik Sense release for `--sense-version`, can arrive in any release.
 - **Which options you must give.** An option that you can leave out today does not become required outside a major version.
-- **What an option does when you leave it out.** Its default stays the same, with one exception: `--sense-version` defaults to the newest Qlik Sense release that Butler Sheet Icons supports, so its default moves when support for a newer release is added. To keep it fixed, set `--sense-version`, or `BSI_QSEOW_CST_SENSE_VERSION`, to your server's version. See [Supported versions](/reference/supported-versions).
+- **What an option does when you leave it out.** Its default stays the same, with one exception: `--sense-version`. Before BSI 6.3.0 it defaulted to the newest Qlik Sense release that Butler Sheet Icons knew. From 6.3.0 it defaults to `auto`, and the server says which release it runs. If the server can't say, the newest known release is assumed, and that changes when support for a newer one is added. To keep it fixed, set `--sense-version`, or `BSI_QSEOW_CST_SENSE_VERSION`, to your server's release. See [Supported versions](/reference/supported-versions#version-selection).
 - **Exit codes and what they mean.** A situation that exits with a code today keeps that code. See [Exit codes](/reference/commands#exit-codes).
 - **Where the output goes.** The log, and with `--outputformat json` the report, stay on the stream they use today.
 
@@ -302,7 +300,7 @@ Any release can add commands, options, environment variables, values that an opt
 ## Troubleshooting in CI
 
 - Use `--headless true` (default) on build agents. Consider `--headless false` only for local debugging.
-- For QSEoW, always provide `--sense-version` that matches your server.
+- For QSEoW, leave `--sense-version` out: from BSI 6.3.0, the server says which release it runs. With an earlier version, name your server's release. See [Supported versions](/reference/supported-versions#version-selection).
 - In Qlik Cloud, updating published apps affects only private sheets—use sheet status filters to avoid “Access denied”.
 - A non-zero exit code is now meaningful — see [Exit codes and job status](#exit-codes-and-job-status) above.
 

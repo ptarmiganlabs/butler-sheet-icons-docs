@@ -175,8 +175,7 @@ butler-sheet-icons qseow create-sheet-thumbnails \
   --includesheetpart 2 \
   --exclude-sheet-tag '❌excludeSheetThumbnailUpdate' \
   --exclude-sheet-title 'Intro' 'Definitions' 'Help' \
-  --exclude-sheet-number 1 10 \
-  --sense-version 2024-May
+  --exclude-sheet-number 1 10
 ```
 
 ```powershell [PowerShell]
@@ -192,8 +191,7 @@ butler-sheet-icons qseow create-sheet-thumbnails `
   --includesheetpart 2 `
   --exclude-sheet-tag '❌excludeSheetThumbnailUpdate' `
   --exclude-sheet-title 'Intro' 'Definitions' 'Help' `
-  --exclude-sheet-number 1 10 `
-  --sense-version 2024-May
+  --exclude-sheet-number 1 10
 ```
 
 :::

@@ -512,19 +512,13 @@ export NODE_EXTRA_CA_CERTS=/certs/root.pem
 - It has to be a real environment variable. A line in a `.env` file has no effect, because that file is read too late.
 - The value of `--host` has to be a name that is in the server's certificate.
 
-## QSEoW Version Specification
+## Qlik Sense Release {#qseow-version-specification}
 
-`--sense-version` tells Butler Sheet Icons which Qlik Sense hub layout to expect. It defaults to the most recent supported release, so set it when your server is older:
+You don't have to tell Butler Sheet Icons which Qlik Sense release your server runs. It asks the server at the start of each run, on the same port and with the same certificate as the rest of the run.
 
-```bash
---sense-version 2025-Nov          # Use the version used in your Qlik Sense environment
-```
+Before you remove `--sense-version` from a script, make sure that it runs BSI 6.3.0 or later. Earlier versions don't ask the server. They assume the newest release they know, so name yours there if it is older.
 
-For a list of supported QSEoW versions and the exact values to use with `--sense-version`, see [Supported Versions → QSEoW](/reference/supported-versions#qlik-sense-enterprise-on-windows-qseow).
-
-::: warning Version Compatibility
-Setting this explicitly is worth doing on a server you do not upgrade often, so a change to the default in a later Butler Sheet Icons release cannot move underneath you. See [What the version is used for](/reference/supported-versions#what-the-version-is-used-for) for what it actually affects.
-:::
+A release you name with `--sense-version`, or with `BSI_QSEOW_CST_SENSE_VERSION`, is used as it is. See [Version selection](/reference/supported-versions#version-selection) for how the release is found, what it is used for, and when to name one.
 
 ::: tip Command alias
 You can use either `create-sheet-thumbnails` or `create-sheet-icons` with QSEoW — they are equivalent.
@@ -611,7 +605,6 @@ export BSI_QSEOW_CST_QLIKSENSE_TAG="updateSheetThumbnails"
 
 # Configuration
 export BSI_QSEOW_CST_CONTENT_LIBRARY="Butler sheet thumbnails"
-export BSI_QSEOW_CST_SENSE_VERSION="2024-Nov"
 ```
 
 ### Command Execution
@@ -645,7 +638,6 @@ butler-sheet-icons qseow create-sheet-thumbnails \
   --logonpwd your-password \
   --prefix form \
   --contentlibrary "Butler sheet thumbnails" \
-   --sense-version 2024-Nov \
   --pagewait 5 \
   --includesheetpart 2 \
   --headless true
@@ -662,7 +654,6 @@ butler-sheet-icons qseow create-sheet-thumbnails `
   --logonpwd your-password `
   --prefix form `
   --contentlibrary "Butler sheet thumbnails" `
-   --sense-version 2024-Nov `
   --pagewait 5 `
   --includesheetpart 2 `
   --headless true
@@ -756,7 +747,7 @@ BSI can update icons for Public, Published, and Private sheets in both published
 
 **Version Compatibility**:
 
-- Always specify correct `--sense-version`
+- Leave `--sense-version` out, unless [the log asks you to name the release](/guide/troubleshooting#wrong-qseow-version)
 - Check QSEoW version in QMC → About
 - Update BSI if using newer QSEoW version
 
