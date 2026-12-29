@@ -1123,9 +1123,41 @@ Qlik Sense has probably been upgraded to a release that came out after your vers
 warn: QSEOW: The server's repository build 31.20.1.0 can be one of several Qlik Sense releases: 2022-Nov, 2023-Feb, 2023-May. The run goes on as if it were 2023-May. To name the release yourself, use --sense-version.
 ```
 
-Butler Sheet Icons can't tell the releases from November 2022 to May 2023 apart. Name yours with `--sense-version`, and the warning goes away.
+Butler Sheet Icons can't tell the releases from November 2022 to May 2023 apart. Name yours with `--sense-version`, and this part of the warning goes away. From BSI 6.4.0 the same warning goes on to say that all three are [past their support](#sense-release-past-support), and that part stays.
 
 **A value that is not accepted** stops the run before it starts. The accepted values are in the [`--sense-version` row of the QSEoW reference](/reference/qseow#options).
+
+### Qlik Sense release past its support {#sense-release-past-support}
+
+::: warning Requires BSI 6.4.0 or later
+Earlier versions don't show this warning.
+:::
+
+Butler Sheet Icons supports a Qlik Sense release for 24 months, as Qlik does. See [How long a release is supported](/reference/supported-versions#support-window). After that, each run gives one warning near the start, also on a [dry run](/guide/concepts/dry-run). The run goes on as before, and the exit code is the same. With `--outputformat json`, the warning is in the log and not in the report.
+
+What to do depends on how the warning starts.
+
+**The server runs an old release:**
+
+```text
+warn: QSEOW: The server runs Qlik Sense 2023-Nov, which is past its support. Butler Sheet Icons supports a Qlik Sense release for 24 months, as Qlik does, and for this one that ended on 2025-11-14. The run goes on, but a coming major version of Butler Sheet Icons will not accept this release. To be ready for that, upgrade Qlik Sense to a release that is still supported.
+```
+
+Butler Sheet Icons asked the server which release it runs. Plan an upgrade of Qlik Sense.
+
+**An old release is named in your settings:**
+
+```text
+warn: QSEOW: --sense-version or BSI_QSEOW_CST_SENSE_VERSION names Qlik Sense 2023-Nov, which is past its support. Butler Sheet Icons supports a Qlik Sense release for 24 months, as Qlik does, and for this one that ended on 2025-11-14. The run goes on, but a coming major version of Butler Sheet Icons will not accept this release. If the server runs a newer release, leave out the option and the variable, and Butler Sheet Icons asks the server. If it doesn't, upgrade Qlik Sense to a release that is still supported.
+```
+
+**Your server may be newer than this.** You named the release, so the server was not asked. An old name is easily left behind in a script or an `.env` file when Qlik Sense is upgraded.
+
+Remove `--sense-version` from your scripts, and `BSI_QSEOW_CST_SENSE_VERSION` from your environment or `.env` file. Butler Sheet Icons then asks the server. If there is still a warning, now starting with "The server runs", the server really is that old.
+
+**The date in the warning is still to come:** the clock of the computer that runs Butler Sheet Icons is wrong. Set it right, and the warning goes away.
+
+There is no option that turns only this warning off. `--loglevel error` hides it, and all other warnings too.
 
 ### Content Library Issues (QSEoW)
 
