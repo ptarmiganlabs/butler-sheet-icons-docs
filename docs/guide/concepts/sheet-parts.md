@@ -136,7 +136,6 @@ butler-sheet-icons qseow create-sheet-thumbnails \
   --logonuserdir Internal \
   --logonuserid <username> \
   --logonpwd <password> \
-  --sense-version 2024-Nov \
   --appid <app-id> \
   --includesheetpart 3
 ```
@@ -149,7 +148,6 @@ butler-sheet-icons qseow create-sheet-thumbnails `
   --logonuserdir Internal `
   --logonuserid <username> `
   --logonpwd <password> `
-  --sense-version 2024-Nov `
   --appid <app-id> `
   --includesheetpart 3
 ```

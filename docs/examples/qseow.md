@@ -18,7 +18,6 @@ Update sheet icons for a specific QSEoW app:
   --logonuserid your-username \
   --logonpwd your-password \
   --prefix form \
-  --sense-version 2024-Nov \
   --contentlibrary "Butler sheet thumbnails"
 ```
 
@@ -32,7 +31,6 @@ Update sheet icons for a specific QSEoW app:
   --logonuserid your-username `
   --logonpwd your-password `
   --prefix form `
-  --sense-version 2024-Nov `
   --contentlibrary "Butler sheet thumbnails"
 ```
 
@@ -144,7 +142,6 @@ Update all apps with a specific tag, applying advanced filtering:
   --logonuserid your-username \
   --logonpwd your-password \
   --prefix form \
-  --sense-version 2024-Nov \
   --qliksensetag "updateSheetThumbnails" \
   --exclude-sheet-tag "excludeFromThumbnails" \
   --exclude-sheet-number 1 2 \
@@ -169,7 +166,6 @@ Update all apps with a specific tag, applying advanced filtering:
   --logonuserid your-username `
   --logonpwd your-password `
   --prefix form `
-  --sense-version 2024-Nov `
   --qliksensetag "updateSheetThumbnails" `
   --exclude-sheet-tag "excludeFromThumbnails" `
   --exclude-sheet-number 1 2 `
@@ -202,7 +198,6 @@ $env:BSI_QSEOW_CST_LOGON_USER_DIR = 'Internal'
 $env:BSI_QSEOW_CST_LOGON_USER_ID = 'your-username'
 $env:BSI_QSEOW_CST_LOGON_PWD = 'your-password'
 $env:BSI_QSEOW_CST_PREFIX = 'form'
-$env:BSI_QSEOW_CST_SENSE_VERSION = '2024-Nov'
 $env:BSI_QSEOW_CST_CONTENT_LIBRARY = 'Butler sheet thumbnails'
 
 # Run with minimal command line parameters
@@ -218,7 +213,6 @@ export BSI_QSEOW_CST_LOGON_USER_DIR='Internal'
 export BSI_QSEOW_CST_LOGON_USER_ID='your-username'
 export BSI_QSEOW_CST_LOGON_PWD='your-password'
 export BSI_QSEOW_CST_PREFIX='form'
-export BSI_QSEOW_CST_SENSE_VERSION='2024-Nov'
 export BSI_QSEOW_CST_CONTENT_LIBRARY='Butler sheet thumbnails'
 
 # Run with minimal command line parameters
@@ -245,7 +239,6 @@ Complex filtering scenarios for enterprise environments:
   --logonuserid your-username \
   --logonpwd your-password \
   --prefix form \
-  --sense-version 2024-Nov \
   --exclude-sheet-status private \
   --exclude-sheet-tag "development" "test" \
   --exclude-sheet-title "Debug" "Test Sheet" "Sandbox" \
@@ -262,7 +255,6 @@ Complex filtering scenarios for enterprise environments:
   --logonuserid your-username `
   --logonpwd your-password `
   --prefix form `
-  --sense-version 2024-Nov `
   --exclude-sheet-status private `
   --exclude-sheet-tag "development" "test" `
   --exclude-sheet-title "Debug" "Test Sheet" "Sandbox" `
@@ -285,7 +277,6 @@ Complex filtering scenarios for enterprise environments:
   --logonuserid your-username \
   --logonpwd your-password \
   --prefix form \
-  --sense-version 2024-May \
   --blur-sheet-tag "sensitive" "confidential" \
   --blur-sheet-title "Financial Summary" "Executive Dashboard" \
   --blur-factor 15 \
@@ -304,7 +295,6 @@ Complex filtering scenarios for enterprise environments:
   --logonuserid your-username `
   --logonpwd your-password `
   --prefix form `
-  --sense-version 2024-May `
   --blur-sheet-tag "sensitive" "confidential" `
   --blur-sheet-title "Financial Summary" "Executive Dashboard" `
   --blur-factor 15 `
@@ -327,16 +317,14 @@ Control which part of sheets to include in thumbnails:
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
-  --includesheetpart 1 \
-  --sense-version 2024-Nov
+  --includesheetpart 1
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
-  --includesheetpart 1 `
-  --sense-version 2024-Nov
+  --includesheetpart 1
 ```
 
 :::
@@ -349,16 +337,14 @@ Control which part of sheets to include in thumbnails:
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
-  --includesheetpart 2 \
-  --sense-version 2024-Nov
+  --includesheetpart 2
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
-  --includesheetpart 2 `
-  --sense-version 2024-Nov
+  --includesheetpart 2
 ```
 
 :::
@@ -371,16 +357,14 @@ Control which part of sheets to include in thumbnails:
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
-  --includesheetpart 4 \
-  --sense-version 2024-Nov
+  --includesheetpart 4
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
-  --includesheetpart 4 `
-  --sense-version 2024-Nov
+  --includesheetpart 4
 ```
 
 :::
@@ -406,15 +390,13 @@ Command (certificates found automatically):
 ```bash [macOS/Linux]
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
-  --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
-  --sense-version 2024-Nov
+  --appid a3e0f5d2-000a-464f-998d-33d333b175d7
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
-  --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
-  --sense-version 2024-Nov
+  --appid a3e0f5d2-000a-464f-998d-33d333b175d7
 ```
 
 :::
@@ -428,8 +410,7 @@ Command (certificates found automatically):
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
   --certfile /path/to/custom/client.pem \
-  --certkeyfile /path/to/custom/client_key.pem \
-  --sense-version 2024-Nov
+  --certkeyfile /path/to/custom/client_key.pem
 ```
 
 ```powershell [Windows PowerShell]
@@ -437,8 +418,7 @@ Command (certificates found automatically):
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
   --certfile .\cert\client.pem `
-  --certkeyfile .\cert\client_key.pem `
-  --sense-version 2024-Nov
+  --certkeyfile .\cert\client_key.pem
 ```
 
 :::
@@ -453,16 +433,14 @@ Command (certificates found automatically):
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
-  --contentlibrary "Butler sheet thumbnails" \
-  --sense-version 2024-Nov
+  --contentlibrary "Butler sheet thumbnails"
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
-  --contentlibrary "Butler sheet thumbnails" `
-  --sense-version 2024-Nov
+  --contentlibrary "Butler sheet thumbnails"
 ```
 
 :::
@@ -475,16 +453,14 @@ Command (certificates found automatically):
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
-  --contentlibrary "My Custom Thumbnails" \
-  --sense-version 2024-Nov
+  --contentlibrary "My Custom Thumbnails"
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
-  --contentlibrary "My Custom Thumbnails" `
-  --sense-version 2024-Nov
+  --contentlibrary "My Custom Thumbnails"
 ```
 
 :::
@@ -543,58 +519,24 @@ Remove from all apps with a tag:
 
 :::
 
-## Version-Specific Examples
+## Naming the Qlik Sense Release
 
-### QSEoW 2024-Nov
-
-::: code-group
-
-```bash [macOS/Linux]
-./butler-sheet-icons qseow create-sheet-thumbnails \
-  --host qlik-server.company.com \
-  --sense-version 2024-Nov
-```
-
-```powershell [Windows PowerShell]
-.\butler-sheet-icons.exe qseow create-sheet-thumbnails `
-  --host qlik-server.company.com `
-  --sense-version 2024-Nov
-```
-
-:::
-
-### QSEoW 2023-Nov
+Butler Sheet Icons asks the server which Qlik Sense release it runs, so none of the examples on this page name one. [In a few cases](/reference/supported-versions#when-to-name-a-release-yourself) you may want to name it yourself:
 
 ::: code-group
 
 ```bash [macOS/Linux]
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
-  --sense-version 2023-Nov
+  --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
+  --sense-version 2025-Nov
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
-  --sense-version 2023-Nov
-```
-
-:::
-
-### Legacy Versions
-
-::: code-group
-
-```bash [macOS/Linux]
-./butler-sheet-icons qseow create-sheet-thumbnails \
-  --host qlik-server.company.com \
-  --sense-version pre-2022-Nov
-```
-
-```powershell [Windows PowerShell]
-.\butler-sheet-icons.exe qseow create-sheet-thumbnails `
-  --host qlik-server.company.com `
-  --sense-version pre-2022-Nov
+  --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
+  --sense-version 2025-Nov
 ```
 
 :::
@@ -610,8 +552,7 @@ Remove from all apps with a tag:
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
   --headless false \
-  --loglevel debug \
-  --sense-version 2024-Nov
+  --loglevel debug
 ```
 
 ```powershell [Windows PowerShell]
@@ -619,8 +560,7 @@ Remove from all apps with a tag:
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
   --headless false `
-  --loglevel debug `
-  --sense-version 2024-Nov
+  --loglevel debug
 ```
 
 :::
@@ -634,7 +574,6 @@ Remove from all apps with a tag:
   --host qlik-server.company.com \
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 \
   --exclude-sheet-number 2 3 4 5 6 7 8 9 10 \
-  --sense-version 2024-Nov \
   --pagewait 10
 ```
 
@@ -643,7 +582,6 @@ Remove from all apps with a tag:
   --host qlik-server.company.com `
   --appid a3e0f5d2-000a-464f-998d-33d333b175d7 `
   --exclude-sheet-number 2 3 4 5 6 7 8 9 10 `
-  --sense-version 2024-Nov `
   --pagewait 10
 ```
 
@@ -660,8 +598,7 @@ Remove from all apps with a tag:
   --host qlik-server.company.com \
   --port 8443 \
   --qrsport 4242 \
-  --engineport 4747 \
-  --sense-version 2024-Nov
+  --engineport 4747
 ```
 
 ```powershell [Windows PowerShell]
@@ -669,8 +606,7 @@ Remove from all apps with a tag:
   --host qlik-server.company.com `
   --port 8443 `
   --qrsport 4242 `
-  --engineport 4747 `
-  --sense-version 2024-Nov
+  --engineport 4747
 ```
 
 :::
@@ -683,16 +619,14 @@ Remove from all apps with a tag:
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
   --secure false \
-  --port 80 \
-  --sense-version 2024-Nov
+  --port 80
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
   --secure false `
-  --port 80 `
-  --sense-version 2024-Nov
+  --port 80
 ```
 
 :::
@@ -704,15 +638,13 @@ Remove from all apps with a tag:
 ```bash [macOS/Linux]
 ./butler-sheet-icons qseow create-sheet-thumbnails \
   --host qlik-server.company.com \
-  --rejectUnauthorized false \
-  --sense-version 2024-Nov
+  --rejectUnauthorized false
 ```
 
 ```powershell [Windows PowerShell]
 .\butler-sheet-icons.exe qseow create-sheet-thumbnails `
   --host qlik-server.company.com `
-  --rejectUnauthorized false `
-  --sense-version 2024-Nov
+  --rejectUnauthorized false
 ```
 
 :::
@@ -746,14 +678,6 @@ Error: Authentication failed
 3. Ensure virtual proxy is configured for form authentication
 4. Try `--prefix form` parameter
 
-### Version Mismatch
-
-```text
-Error: Could not navigate to sheet
-```
-
-**Solution**: Verify `--sense-version` matches your QSEoW installation
-
 ### Content Library Missing
 
 ```text
@@ -772,14 +696,12 @@ Error: Content library not found
 
 4. **Virtual Proxy Setup**: Ensure you have a properly configured virtual proxy with form-based authentication.
 
-5. **Version Compatibility**: Always specify the correct `--sense-version` for your QSEoW installation.
+5. **Wait Times**: Adjust `--pagewait` based on sheet complexity - complex dashboards may need 7-10 seconds.
 
-6. **Wait Times**: Adjust `--pagewait` based on sheet complexity - complex dashboards may need 7-10 seconds.
+6. **Content Library Permissions**: Ensure the API user has write permissions to the content library.
 
-7. **Content Library Permissions**: Ensure the API user has write permissions to the content library.
+7. **Tag Management**: Use descriptive tags for apps and sheets to enable efficient filtering.
 
-8. **Tag Management**: Use descriptive tags for apps and sheets to enable efficient filtering.
+8. **Logging**: Use `--loglevel debug` for troubleshooting, `--loglevel info` for normal operations.
 
-9. **Logging**: Use `--loglevel debug` for troubleshooting, `--loglevel info` for normal operations.
-
-10. **Browser Options**: If encountering browser issues, try different versions with `--browser` and `--browser-version`.
+9. **Browser Options**: If encountering browser issues, try different versions with `--browser` and `--browser-version`.

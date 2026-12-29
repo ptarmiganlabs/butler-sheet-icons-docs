@@ -97,6 +97,7 @@ overwrite warning in the conditional:
 PLAN
   server        sense.company.com   https, no virtual proxy
                 engine 4747, qrs 4242, schema 12.612.0
+  release       2026-May   detected from repository build 31.62.3.0
   api user      INTERNAL\sa_api via ./cert/client.pem
   logon user    COMPANY\svc_bsi
   apps          1   1 named by --appid, 1 matched by --qliksensetag "sheet-thumbnails", 1 selected twice

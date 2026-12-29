@@ -150,7 +150,6 @@ docker run --rm \
   --logonuserid your-username \
   --logonpwd your-password \
   --contentlibrary "Butler sheet thumbnails" \
-  --sense-version 2025-May \
   --imagedir ./img
 ```
 
@@ -169,7 +168,6 @@ docker run --rm `
   --logonuserid your-username `
   --logonpwd your-password `
   --contentlibrary "Butler sheet thumbnails" `
-  --sense-version 2025-May `
   --imagedir ./img
 ```
 
@@ -199,7 +197,6 @@ docker run --rm \
   --logonpwd your-password \
   --qliksensetag "updateSheetThumbnails" \
   --exclude-sheet-tag "excludeFromThumbnails" \
-  --sense-version 2024-May \
   --contentlibrary "Butler sheet thumbnails" \
   --pagewait 5 \
   --imagedir ./img
@@ -219,7 +216,6 @@ docker run --rm `
   --logonpwd your-password `
   --qliksensetag "updateSheetThumbnails" `
   --exclude-sheet-tag "excludeFromThumbnails" `
-  --sense-version 2024-May `
   --contentlibrary "Butler sheet thumbnails" `
   --pagewait 5 `
   --imagedir ./img
@@ -344,7 +340,6 @@ services:
       - BSI_QSEOW_CST_LOGON_USER_DIR=Internal
       - BSI_QSEOW_CST_LOGON_USER_ID=${LOGON_USER}
       - BSI_QSEOW_CST_LOGON_PWD=${LOGON_PASSWORD}
-      - BSI_QSEOW_CST_SENSE_VERSION=2025-May
     command:
       [
         "qseow",

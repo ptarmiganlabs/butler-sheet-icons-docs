@@ -1093,23 +1093,39 @@ the right to read virtual proxies, or use an API user who has it, such as `INTER
 
 ## Configuration Issues
 
-### Wrong QSEoW Version
+### Qlik Sense release not recognised {#wrong-qseow-version}
 
-**Symptoms:**
+::: warning Requires BSI 6.3.0 or later
+Earlier versions don't ask the server which release it runs, and don't show these messages.
+:::
 
-- Login works but navigation fails
-- Sheets don't load properly
-- JavaScript errors in debug mode
+These are warnings, and the run goes on. The release only matters for the last way Butler Sheet Icons has to sign out, so the thumbnails are created as usual. See [What the version is used for](/reference/supported-versions#what-the-version-is-used-for).
 
-**Solutions:**
+**The server did not say which release it runs:**
 
-```bash
-# Check your QSEoW version in QMC → About
-# Then set the matching value
---sense-version 2025-Nov
+```text
+warn: QSEOW: Could not find out which Qlik Sense release the server runs: no answer within 5 seconds. The run goes on as if it were 2026-Nov. To name the release yourself, use --sense-version.
 ```
 
-The accepted values are listed in the [`--sense-version` row of the QSEoW reference](/reference/qseow#options), which is generated from the command definitions and therefore always current. A wrong value is rejected at startup rather than causing a confusing failure later.
+The server did not answer in time, refused the question, or gave an answer without a usable version number. The message says which. Butler Sheet Icons then assumes the newest release it knows. If your server runs another one, name it with `--sense-version`.
+
+**The server is newer than Butler Sheet Icons knows:**
+
+```text
+warn: QSEOW: The server's repository build 31.99.0.0 is newer than the Qlik Sense releases this version of Butler Sheet Icons knows. The run goes on as if it were 2026-Nov, the newest one it knows.
+```
+
+Qlik Sense has probably been upgraded to a release that came out after your version of Butler Sheet Icons. Check whether there is a newer version of Butler Sheet Icons.
+
+**Several releases fit:**
+
+```text
+warn: QSEOW: The server's repository build 31.20.1.0 can be one of several Qlik Sense releases: 2022-Nov, 2023-Feb, 2023-May. The run goes on as if it were 2023-May. To name the release yourself, use --sense-version.
+```
+
+Butler Sheet Icons can't tell the releases from November 2022 to May 2023 apart. Name yours with `--sense-version`, and the warning goes away.
+
+**A value that is not accepted** stops the run before it starts. The accepted values are in the [`--sense-version` row of the QSEoW reference](/reference/qseow#options).
 
 ### Content Library Issues (QSEoW)
 

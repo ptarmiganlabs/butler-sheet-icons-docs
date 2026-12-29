@@ -110,8 +110,7 @@ butler-sheet-icons qseow create-sheet-thumbnails \
   --prefix form \
   --blur-sheet-number 2 4 \
   --blur-sheet-title "Financial Dashboard" \
-  --blur-factor 5 \
-  --sense-version 2024-May
+  --blur-factor 5
 ```
 
 ```powershell [PowerShell]
@@ -126,8 +125,7 @@ butler-sheet-icons qseow create-sheet-thumbnails `
   --prefix form `
   --blur-sheet-number 2 4 `
   --blur-sheet-title "Financial Dashboard" `
-  --blur-factor 5 `
-  --sense-version 2024-May
+  --blur-factor 5
 ```
 
 :::
