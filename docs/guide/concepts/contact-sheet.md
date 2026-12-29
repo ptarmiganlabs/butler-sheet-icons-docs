@@ -35,6 +35,7 @@ to override it if the automatic choice is ever wrong for your setup.
   [1mPLAN[22m  qseow create-sheet-thumbnails
 
   [32m●[39m server      sense.company.com       [2mhttps · engine 4747 · qrs 4242[22m
+  [32m●[39m release     2026-May                [2mdetected from repository build 31.62.3.0[22m
   [32m●[39m api user    INTERNAL\sa_api         [2mcert ./cert/client.pem[22m
   [32m●[39m logon user  COMPANY\svc_bsi
   [32m●[39m apps        3                       [2m0 named by --appid · 3 matched by --qliksensetag "updateSheetThumbnails"[22m
