@@ -135,6 +135,8 @@ butler-sheet-icons: running as uid 1000:1000, adopted from /nodeapp/img, so file
 
 If that line is absent, the container is running as its own built-in account. That is correct and expected when you have not mounted anything, or when the mounted folder already belongs to that account.
 
+Give the directory with `--imagedir`, not with its environment variable: the container looks for it on the command line only. See [The image directory](/guide/concepts/image-directory#in-a-container).
+
 ### Cases the container cannot adapt to
 
 Three situations remain where it still cannot write. Each now explains itself in the log rather than failing with a bare permission error.

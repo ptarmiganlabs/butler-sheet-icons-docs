@@ -694,6 +694,8 @@ BSI can update icons for Public, Published, and Private sheets in both published
 --pagewait 7                  # Wait longer for complex sheets
 ```
 
+[The image directory](/guide/concepts/image-directory) says what is saved there, and that it is not cleaned up.
+
 ### Browser Configuration
 
 ```bash

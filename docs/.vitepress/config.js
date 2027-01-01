@@ -141,6 +141,10 @@ export default withMermaid({
               link: "/guide/concepts/app-overview-screenshots",
             },
             {
+              text: "The Image Directory",
+              link: "/guide/concepts/image-directory",
+            },
+            {
               text: "Browser Management",
               link: "/guide/concepts/browser-management",
             },
