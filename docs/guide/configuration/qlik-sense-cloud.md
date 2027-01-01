@@ -223,6 +223,8 @@ butler-sheet-icons qscloud create-sheet-icons \
 --includesheetpart 4
 ```
 
+[The image directory](/guide/concepts/image-directory) says what is saved there, and that it is not cleaned up.
+
 ### Sheet Filtering
 
 ```bash

@@ -126,15 +126,12 @@ butler-sheet-icons qscloud create-sheet-thumbnails
 
 ## Artifacts and outputs
 
-BSI saves screenshots and thumbnails to the `img` directory by default (or as specified via `--imagedir`). From README:
+BSI saves screenshots and thumbnails to the `img` directory, or to the one given with `--imagedir`. [The image directory](/guide/concepts/image-directory) says what is in it, and that BSI does not delete anything there.
 
-- Login pages, app overview, and per-sheet thumbnails are stored under platform/app-specific folders.
-- Blurred thumbnails are saved with a `-blurred` suffix.
+In CI, you can upload pictures from it as a build artifact for review or auditing.
 
-In CI, you can upload the `img` directory as a build artifact for review or auditing.
-
-::: warning The directory holds readable pictures of blurred sheets too
-If you [blur sheets](/guide/concepts/sheet-blurring), make sure that only the right people can open the artifact, or upload only the files whose names end with `-blurred.png`.
+::: warning Don't upload the whole directory
+It also holds pictures of the login page with the user name and the password field filled in, and readable pictures of sheets that are [blurred](/guide/concepts/sheet-blurring) in Qlik Sense. Choose the files to upload, and make sure that only the right people can open the artifact.
 :::
 
 ## Network and proxy
